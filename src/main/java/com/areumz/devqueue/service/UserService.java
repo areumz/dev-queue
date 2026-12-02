@@ -4,6 +4,7 @@ import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.exception.DuplicateUsernameException;
 import com.areumz.devqueue.exception.ResourceNotFoundException;
+import com.areumz.devqueue.exception.WrongConfirmPhraseException;
 import com.areumz.devqueue.exception.WrongPasswordException;
 import com.areumz.devqueue.repository.ArticleRepository;
 import com.areumz.devqueue.repository.UserRepository;
@@ -16,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
+    private static final String WITHDRAW_PHRASE = "탈퇴합니다";
+
     private final UserRepository userRepository;
     private final ArticleRepository articleRepository;
     private final VocabularyRepository vocabularyRepository;
@@ -62,6 +65,15 @@ public class UserService {
         return userRepository.findById(id).orElseThrow(ResourceNotFoundException::new);
     }
 
+    /** 비밀번호가 있는 계정만. 없으면 비밀번호 화면 자체가 없는 것처럼 404. */
+    public User requirePasswordUser(Long userId) {
+        User user = getUser(userId);
+        if (!user.hasPassword()) {
+            throw new ResourceNotFoundException();
+        }
+        return user;
+    }
+
     /** 이메일이 바뀌었으면 true. 이메일 중복은 여기서 검사하지 않는다(인증할 때 검사). */
     @Transactional
     public boolean updateProfile(Long userId, String nickname, Role role, String roleDetail, String email) {
@@ -77,7 +89,7 @@ public class UserService {
 
     @Transactional
     public void changePassword(Long userId, String currentPassword, String newPassword) {
-        User user = getUser(userId);
+        User user = requirePasswordUser(userId);
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new WrongPasswordException();
         }
@@ -85,11 +97,16 @@ public class UserService {
         tokenService.invalidateAllOpen(userId);   // 열려 있는 재설정 링크로 방금 바꾼 비밀번호를 덮어쓰지 못하게
     }
 
+    /** 비밀번호가 있으면 비밀번호로, 없으면 확인 문구로 본인 확인을 한다. */
     @Transactional
-    public void withdraw(Long userId, String rawPassword) {
+    public void withdraw(Long userId, String rawPassword, String confirmPhrase) {
         User user = getUser(userId);
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
-            throw new WrongPasswordException();
+        if (user.hasPassword()) {
+            if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+                throw new WrongPasswordException();
+            }
+        } else if (!WITHDRAW_PHRASE.equals(confirmPhrase.strip())) {
+            throw new WrongConfirmPhraseException();
         }
         vocabularyRepository.deleteByUserId(userId);   // 단어 -> 글 -> 토큰 -> 계정 순서
         articleRepository.deleteByUserId(userId);
