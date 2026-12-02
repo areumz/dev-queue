@@ -150,6 +150,7 @@ class EmailVerificationTest {
                 .andExpect(content().string(containsString("인증이 완료")));
 
         assertThat(isVerified(alice)).isTrue();
+        assertThat(userRepository.findById(alice.getId()).orElseThrow().getVerifiedEmail()).isEqualTo("a@x.com");
     }
 
     @Test
@@ -209,6 +210,16 @@ class EmailVerificationTest {
 
         assertThat(isVerified(alice)).isFalse();
         assertThat(tokenService.findValid(token, EmailTokenType.VERIFY_EMAIL)).isPresent();
+    }
+
+    @Test
+    void confirmPageShowsTheNicknameOfAPasswordlessAccountNotTheGeneratedUsername() throws Exception {
+        User google = userRepository.save(new User("google_abc123", null, "구글이", null, null, "g@x.com"));
+        verificationService.sendVerification(google.getId());
+
+        openLink(lastToken()).andExpect(status().isOk())
+                .andExpect(content().string(containsString("구글이")))
+                .andExpect(content().string(not(containsString("google_abc123"))));
     }
 
     @Test

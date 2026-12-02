@@ -48,12 +48,12 @@ class GoogleOidcUserServiceTest {
 
         assertThatThrownBy(() -> service.loadUser(mock(OidcUserRequest.class)))
                 .isInstanceOfSatisfying(GoogleLinkRequiredException.class,
-                        e -> assertThat(e.getUserId()).isEqualTo(3L));
+                        e -> assertThat(e.getLink().userId()).isEqualTo(3L));
     }
 
     @Test
     void rejectIsNotALogin() {
-        decision(new GoogleAccountService.Reject(GoogleAccountService.RejectReason.CANNOT_LINK));
+        decision(new GoogleAccountService.Reject(GoogleAccountService.Reject.CANNOT_LINK));
 
         assertThatThrownBy(() -> service.loadUser(mock(OidcUserRequest.class)))
                 .isInstanceOf(GoogleLoginRejectedException.class);

@@ -9,7 +9,6 @@ import com.areumz.devqueue.service.GoogleAccountService.Decision;
 import com.areumz.devqueue.service.GoogleAccountService.Link;
 import com.areumz.devqueue.service.GoogleAccountService.Login;
 import com.areumz.devqueue.service.GoogleAccountService.Reject;
-import com.areumz.devqueue.service.GoogleAccountService.RejectReason;
 import com.areumz.devqueue.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,8 +48,8 @@ class GoogleAccountServiceTest {
 
     @Test
     void unverifiedGoogleEmailIsRejected() {
-        assertThat(decide("sub-1", "a@x.com", false)).isEqualTo(new Reject(RejectReason.EMAIL_UNVERIFIED));
-        assertThat(decide("sub-1", null, true)).isEqualTo(new Reject(RejectReason.EMAIL_UNVERIFIED));
+        assertThat(decide("sub-1", "a@x.com", false)).isEqualTo(new Reject(Reject.EMAIL_UNVERIFIED));
+        assertThat(decide("sub-1", null, true)).isEqualTo(new Reject(Reject.EMAIL_UNVERIFIED));
         assertThat(userRepository.findAll()).isEmpty();
     }
 
@@ -68,14 +67,14 @@ class GoogleAccountServiceTest {
     void verifiedAccountWithoutPasswordCannotBeLinked() {
         save("alice", null, "a@x.com", true);
 
-        assertThat(decide("sub-1", "a@x.com", true)).isEqualTo(new Reject(RejectReason.CANNOT_LINK));
+        assertThat(decide("sub-1", "a@x.com", true)).isEqualTo(new Reject(Reject.CANNOT_LINK));
     }
 
     @Test
     void verifiedAccountLinkedToAnotherGoogleCannotBeLinked() {
         save("alice", "hashed", "a@x.com", true).linkGoogle("sub-other");
 
-        assertThat(decide("sub-1", "a@x.com", true)).isEqualTo(new Reject(RejectReason.CANNOT_LINK));
+        assertThat(decide("sub-1", "a@x.com", true)).isEqualTo(new Reject(Reject.CANNOT_LINK));
     }
 
     @Test

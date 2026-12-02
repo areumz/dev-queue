@@ -1,5 +1,6 @@
 package com.areumz.devqueue.auth;
 
+import com.areumz.devqueue.service.GoogleAccountService.Link;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
@@ -13,29 +14,17 @@ public class PendingGoogleLink implements Serializable {
     public static final int MAX_ATTEMPTS = 5;
     private static final Duration TTL = Duration.ofMinutes(10);
 
-    private final Long userId;
-    private final String googleSub;
-    private final String email;
+    private final Link link;
     private final Instant createdAt;
     private final AtomicInteger attempts = new AtomicInteger();
 
-    public PendingGoogleLink(Long userId, String googleSub, String email, Instant createdAt) {
-        this.userId = userId;
-        this.googleSub = googleSub;
-        this.email = email;
+    public PendingGoogleLink(Link link, Instant createdAt) {
+        this.link = link;
         this.createdAt = createdAt;
     }
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public String getGoogleSub() {
-        return googleSub;
-    }
-
-    public String getEmail() {
-        return email;
+    public Link getLink() {
+        return link;
     }
 
     public boolean isExpired(Instant now) {

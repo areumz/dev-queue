@@ -9,13 +9,24 @@ class GoogleClientConfigTest {
 
     private static final String PREFIX = "spring.security.oauth2.client.registration.google.";
 
-    private final ApplicationContextRunner runner =
-            new ApplicationContextRunner().withUserConfiguration(GoogleClientConfig.class);
+    private final ApplicationContextRunner runner = new ApplicationContextRunner()
+            .withUserConfiguration(GoogleClientConfig.class)
+            .withPropertyValues("app.base-url=https://devqueue.test");
 
     @Test
     void startsWithBothValues() {
         runner.withPropertyValues(PREFIX + "client-id=id", PREFIX + "client-secret=secret")
                 .run(context -> assertThat(context).hasNotFailed());
+    }
+
+    @Test
+    void failsWhenTheBaseUrlEndsWithASlash() {
+        runner.withPropertyValues(PREFIX + "client-id=id", PREFIX + "client-secret=secret",
+                        "app.base-url=https://devqueue.test/")
+                .run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("app.base-url");
+                });
     }
 
     @Test

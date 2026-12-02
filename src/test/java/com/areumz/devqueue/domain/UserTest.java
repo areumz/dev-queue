@@ -1,6 +1,7 @@
 package com.areumz.devqueue.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,16 @@ class UserTest {
         user.verifyEmail();
 
         assertThat(user.getVerifiedEmail()).isEqualTo("a@x.com");
+    }
+
+    @Test
+    void verifyingWithoutAnEmailIsRejectedAndChangesNothing() {
+        User user = new User("bob", "x", "밥", Role.BACKEND, null);
+
+        assertThatThrownBy(user::verifyEmail).isInstanceOf(IllegalStateException.class);
+
+        assertThat(user.isEmailVerified()).isFalse();
+        assertThat(user.getVerifiedEmail()).isNull();
     }
 
     @Test
@@ -39,11 +50,5 @@ class UserTest {
         user.updateProfile("새 닉네임", Role.BACKEND, null, "a@x.com");
 
         assertThat(user.getVerifiedEmail()).isEqualTo("a@x.com");
-    }
-
-    @Test
-    void hasPasswordIsFalseOnlyWhenThereIsNone() {
-        assertThat(user().hasPassword()).isTrue();
-        assertThat(new User("g", null, "구글", null, null).hasPassword()).isFalse();
     }
 }

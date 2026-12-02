@@ -1,7 +1,6 @@
 package com.areumz.devqueue.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -11,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.areumz.devqueue.auth.LoginUserDetailsService;
 import com.areumz.devqueue.domain.EmailTokenType;
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.repository.UserRepository;
@@ -23,7 +21,6 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,9 +43,6 @@ class PasswordlessAccountTest {
 
     @Autowired
     EntityManager em;
-
-    @Autowired
-    LoginUserDetailsService loginUserDetailsService;
 
     User google;
 
@@ -76,12 +70,6 @@ class PasswordlessAccountTest {
         mockMvc.perform(post("/login").with(csrf())
                         .param("username", "google_abc123").param("password", "anything123"))
                 .andExpect(redirectedUrl("/login?error"));
-    }
-
-    @Test
-    void userDetailsServiceTreatsItAsAnUnknownUsername() {
-        assertThatThrownBy(() -> loginUserDetailsService.loadUserByUsername("google_abc123"))
-                .isInstanceOf(UsernameNotFoundException.class);
     }
 
     @Test

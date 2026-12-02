@@ -4,7 +4,7 @@
 
 ## 스택
 
-Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 Spring Security 폼 로그인 + BCrypt(세션에는 `LoginUser`만 저장).
+Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 Spring Security 폼 로그인 + BCrypt(세션에는 로그인 사용자 객체만 저장: 폼 로그인은 `LoginUser`, Google 로그인은 ID 토큰 클레임을 담은 `GoogleLoginUser`. Google 연결 대기(`PendingGoogleLink`)와 Google 토큰도 세션에만 둔다).
 
 ## 명령어
 

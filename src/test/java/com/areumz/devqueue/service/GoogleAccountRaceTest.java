@@ -19,6 +19,6 @@ class GoogleAccountRaceTest {
         var decision = new GoogleAccountService(userRepository).decide("sub-1", "a@x.com", true, "이름");
 
         assertThat(decision).isEqualTo(
-                new GoogleAccountService.Reject(GoogleAccountService.RejectReason.RETRY));
+                new GoogleAccountService.Reject(GoogleAccountService.Reject.RETRY));
     }
 }

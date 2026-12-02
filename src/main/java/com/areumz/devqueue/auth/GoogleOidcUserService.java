@@ -38,8 +38,8 @@ public class GoogleOidcUserService implements OAuth2UserService<OidcUserRequest,
                 Boolean.TRUE.equals(google.getEmailVerified()), google.getFullName());
         return switch (decision) {
             case Login login -> new GoogleLoginUser(login.user(), google.getIdToken(), google.getUserInfo());
-            case Link link -> throw new GoogleLinkRequiredException(link.userId(), link.googleSub(), link.email());
-            case Reject reject -> throw new GoogleLoginRejectedException(reject.reason());
+            case Link link -> throw new GoogleLinkRequiredException(link);
+            case Reject reject -> throw new GoogleLoginRejectedException(reject.code());
         };
     }
 }

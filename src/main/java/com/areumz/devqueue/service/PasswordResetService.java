@@ -49,14 +49,10 @@ public class PasswordResetService {
         try {
             List<User> owners = userRepository.findVerifiedByEmail(rawEmail);
             if (owners.size() != 1) {
-                // 0명이면 무시. 2명 이상은 동시에 같은 이메일을 인증한 드문 경우라 누구에게도 보내지 않음
-                if (owners.size() > 1) {
-                    LOG.warn("password reset skipped: one verified email belongs to {} accounts", owners.size());
-                }
-                return;
+                return;   // 0명이면 무시(인증된 이메일은 유일)
             }
             User owner = owners.get(0);
-            // 안내 메일도 토큰 발급을 거쳐 같은 시간당 3회 제한을 받는다. 비밀번호 없는 계정에는 토큰을 보내지 않는다.
+            // 안내 메일도 토큰 발급을 거쳐 같은 시간당 3회 제한. 비밀번호 없는 계정에는 토큰을 보내지 않음.
             Optional<String> rawToken = tokenService.issue(owner.getId(), EmailTokenType.RESET_PASSWORD);
             if (rawToken.isEmpty()) {
                 return;

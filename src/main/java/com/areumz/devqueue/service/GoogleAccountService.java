@@ -2,6 +2,7 @@ package com.areumz.devqueue.service;
 
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.repository.UserRepository;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,27 +19,14 @@ public class GoogleAccountService {
     public record Login(User user) implements Decision {
     }
 
-    /** 비밀번호를 확인해야 연결할 수 있다. 아직 로그인이 아니다. */
-    public record Link(Long userId, String googleSub, String email) implements Decision {
+    /** 비밀번호를 확인해야 연결할 수 있다. 아직 로그인이 아님. */
+    public record Link(Long userId, String googleSub, String email) implements Decision, Serializable {
     }
 
-    public record Reject(RejectReason reason) implements Decision {
-    }
-
-    public enum RejectReason {
-        EMAIL_UNVERIFIED("email-unverified"),
-        CANNOT_LINK("cannot-link"),
-        RETRY("retry");
-
-        private final String code;
-
-        RejectReason(String code) {
-            this.code = code;
-        }
-
-        public String getCode() {
-            return code;
-        }
+    public record Reject(String code) implements Decision {
+        public static final String EMAIL_UNVERIFIED = "email-unverified";
+        public static final String CANNOT_LINK = "cannot-link";
+        public static final String RETRY = "retry";
     }
 
     private static final int MAX_NICKNAME = 255;
@@ -49,7 +37,7 @@ public class GoogleAccountService {
         this.userRepository = userRepository;
     }
 
-    // 일부러 @Transactional을 붙이지 않는다: 저장이 거절되면 그 자리에서 잡아 안내로 바꾼다.
+    // 일부러 @Transactional을 붙이지 않음: 저장이 거절되면 그 자리에서 잡아 안내로 변환.
     public Decision decide(String sub, String rawEmail, boolean emailVerified, String name) {
         Optional<User> linked = userRepository.findByGoogleSub(sub);
         if (linked.isPresent()) {
@@ -57,20 +45,20 @@ public class GoogleAccountService {
         }
         String email = UserService.normalizeEmail(rawEmail);
         if (!emailVerified || email == null) {
-            return new Reject(RejectReason.EMAIL_UNVERIFIED);
+            return new Reject(Reject.EMAIL_UNVERIFIED);
         }
         List<User> owners = userRepository.findVerifiedByEmail(email);
         if (owners.size() == 1 && owners.get(0).hasPassword() && owners.get(0).getGoogleSub() == null) {
             return new Link(owners.get(0).getId(), sub, email);
         }
         if (!owners.isEmpty()) {
-            return new Reject(RejectReason.CANNOT_LINK);
+            return new Reject(Reject.CANNOT_LINK);
         }
         String username = "google_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         try {
             return new Login(userRepository.save(User.fromGoogle(username, nicknameFrom(name), email, sub)));
         } catch (DataIntegrityViolationException e) {
-            return new Reject(RejectReason.RETRY);   // 첫 로그인이 동시에 두 번 들어온 경우
+            return new Reject(Reject.RETRY);   // 첫 로그인이 동시에 두 번 들어온 경우
         }
     }
 

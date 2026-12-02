@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.areumz.devqueue.auth.PendingGoogleLink;
+import com.areumz.devqueue.service.GoogleAccountService.Link;
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
 import com.areumz.devqueue.domain.EmailTokenType;
@@ -137,7 +138,7 @@ class FormCsrfFieldTest {
         eve = userRepository.save(eve);
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(PendingGoogleLink.SESSION_KEY,
-                new PendingGoogleLink(eve.getId(), "sub-1", "eve@x.com", Instant.now()));
+                new PendingGoogleLink(new Link(eve.getId(), "sub-1", "eve@x.com"), Instant.now()));
 
         assertEveryFormHasCsrfField(mockMvc.perform(get("/oauth/link").session(session))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());

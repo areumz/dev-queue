@@ -22,7 +22,7 @@ public class EmailVerificationController {
         this.verificationService = verificationService;
     }
 
-    /** 로그인 없이 열린다. 상태를 바꾸지 않고 확인 화면만 보여준다(메일 도구가 링크를 미리 열어도 인증되지 않게). */
+    /** 로그인 없이 열림. 상태를 바꾸지 않고 확인 화면만 보여줌(메일 도구가 링크를 미리 열어도 인증되지 않게). */
     @GetMapping("/verify-email")
     public String confirm(@RequestParam(defaultValue = "") String token, Model model) {
         try {

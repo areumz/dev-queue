@@ -87,7 +87,7 @@ public class EmailVerificationService {
         tokenService.consume(token);
     }
 
-    /** 확인 화면에 보여줄 계정 이름. 상태를 바꾸지 않는다. */
+    /** 확인 화면에 보여줄 계정 이름. 상태를 바꾸지 않음. */
     public String accountLabel(String rawToken) {
         EmailToken token = tokenService.findValid(rawToken, EmailTokenType.VERIFY_EMAIL)
                 .orElseThrow(InvalidTokenException::new);

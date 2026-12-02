@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.areumz.devqueue.auth.PendingGoogleLink;
+import com.areumz.devqueue.service.GoogleAccountService.Link;
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.repository.UserRepository;
@@ -68,7 +69,7 @@ class OAuthLinkTest {
     private MockHttpSession sessionWith(Instant createdAt) {
         MockHttpSession s = new MockHttpSession();
         s.setAttribute(PendingGoogleLink.SESSION_KEY,
-                new PendingGoogleLink(alice.getId(), "sub-1", "a@x.com", createdAt));
+                new PendingGoogleLink(new Link(alice.getId(), "sub-1", "a@x.com"), createdAt));
         return s;
     }
 
@@ -216,7 +217,7 @@ class OAuthLinkTest {
         userRepository.saveAndFlush(User.fromGoogle("google_abc", "구글이", "g@x.com", "sub-1"));
 
         var outcome = linkService.link(
-                new PendingGoogleLink(alice.getId(), "sub-1", "a@x.com", clock.instant()), "password123");
+                new PendingGoogleLink(new Link(alice.getId(), "sub-1", "a@x.com"), clock.instant()), "password123");
 
         assertThat(outcome.result()).isEqualTo(AccountLinkService.Result.CONFLICT);
     }

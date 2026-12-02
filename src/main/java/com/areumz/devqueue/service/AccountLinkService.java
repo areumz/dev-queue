@@ -26,9 +26,9 @@ public class AccountLinkService {
 
     /** 지금도 연결할 수 있는 계정(설계 4-1의 3번 조건). */
     public Optional<User> candidate(PendingGoogleLink pending) {
-        return userRepository.findById(pending.getUserId())
+        return userRepository.findById(pending.getLink().userId())
                 .filter(user -> user.hasPassword() && user.getGoogleSub() == null
-                        && pending.getEmail().equals(user.getVerifiedEmail()));
+                        && pending.getLink().email().equals(user.getVerifiedEmail()));
     }
 
     // 일부러 @Transactional을 붙이지 않는다: 저장이 거절되면 그 자리에서 잡아 안내로 바꾼다.
@@ -41,7 +41,7 @@ public class AccountLinkService {
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             return new Outcome(Result.WRONG_PASSWORD, null);
         }
-        user.linkGoogle(pending.getGoogleSub());
+        user.linkGoogle(pending.getLink().googleSub());
         try {
             return new Outcome(Result.LINKED, userRepository.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {

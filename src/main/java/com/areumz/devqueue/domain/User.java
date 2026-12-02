@@ -116,6 +116,9 @@ public class User {
     }
 
     public void verifyEmail() {
+        if (this.email == null) {
+            throw new IllegalStateException("인증할 이메일이 없습니다.");
+        }
         this.emailVerified = true;
         this.verifiedEmail = this.email;
     }
