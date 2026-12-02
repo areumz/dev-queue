@@ -38,6 +38,11 @@ public class JpaUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByGoogleSub(String googleSub) {
+        return springDataJpaUserRepository.findByGoogleSub(googleSub);
+    }
+
+    @Override
     public List<User> findVerifiedByEmail(String email) {
         return springDataJpaUserRepository.findByEmailAndEmailVerifiedTrue(email);
     }

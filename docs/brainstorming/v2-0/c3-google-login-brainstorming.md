@@ -241,6 +241,8 @@ spring.security.oauth2.client.registration.google.redirect-uri=${app.base-url}/l
    - 거절되면 Task 3을 시작하기 전에 대안(도메인 구입 등)을 정한다.
    - 이 단계에서 확인되는 것은 **저장 여부까지**다. 브랜드 검수 통과는 `/privacy`를 배포한 뒤에 알 수 있다.
 
+**확인 결과:** `devqueue.duckdns.org`는 승인된 도메인으로 **저장됨**. 운영 클라이언트(리디렉션 주소 `https://devqueue.duckdns.org/login/oauth2/code/google`)도 **생성됨**. 브랜드 검수는 배포 전이라 "홈페이지 소유권 미확인", "개인정보처리방침 내용 부족" 오류가 났고, 배포 후 Search Console 소유 확인과 `/privacy` 배포 뒤에 다시 신청한다.
+
 client secret은 저장소, 채팅, 문서에 적지 않는다.
 
 ### 배포 후: 게시 상태 전환

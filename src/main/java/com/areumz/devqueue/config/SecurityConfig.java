@@ -1,5 +1,7 @@
 package com.areumz.devqueue.config;
 
+import com.areumz.devqueue.auth.GoogleLoginFailureHandler;
+import com.areumz.devqueue.auth.GoogleOidcUserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,10 +17,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, GoogleOidcUserService googleUsers,
+                                            GoogleLoginFailureHandler googleFailure) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/signup", "/forgot-password", "/reset-password", "/verify-email",
+                        "/oauth2/authorization/google", "/login/oauth2/code/google",
                         "/css/**", "/js/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .formLogin(form -> form
@@ -26,6 +30,11 @@ public class SecurityConfig {
                 .defaultSuccessUrl("/articles", true)
                 .failureUrl("/login?error")
                 .permitAll())
+            .oauth2Login(oauth -> oauth
+                .loginPage("/login")
+                .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleUsers))
+                .defaultSuccessUrl("/articles", true)
+                .failureHandler(googleFailure))
             .logout(logout -> logout.logoutSuccessUrl("/login"));
         return http.build();
     }

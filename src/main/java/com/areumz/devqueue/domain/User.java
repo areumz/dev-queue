@@ -55,6 +55,14 @@ public class User {
         this.email = email;
     }
 
+    /** Google로 처음 가입: 비밀번호·직종 없음, 이메일은 인증된 상태 */
+    public static User fromGoogle(String username, String nickname, String email, String googleSub) {
+        User user = new User(username, null, nickname, null, null, email);
+        user.verifyEmail();
+        user.linkGoogle(googleSub);
+        return user;
+    }
+
     public Long getId() {
         return id;
     }

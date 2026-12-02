@@ -46,6 +46,13 @@ public class MemoryUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByGoogleSub(String googleSub) {
+        return users.values().stream()
+                .filter(user -> googleSub.equals(user.getGoogleSub()))
+                .findFirst();
+    }
+
+    @Override
     public List<User> findVerifiedByEmail(String email) {
         return users.values().stream()
                 .filter(user -> user.isEmailVerified() && email.equals(user.getEmail()))
