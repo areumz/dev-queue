@@ -22,7 +22,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/signup", "/forgot-password", "/reset-password", "/verify-email",
-                        "/oauth2/authorization/google", "/login/oauth2/code/google",
+                        "/oauth2/authorization/google", "/login/oauth2/code/google", "/oauth/link", "/privacy",
                         "/css/**", "/js/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .formLogin(form -> form

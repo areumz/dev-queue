@@ -1,0 +1,30 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>DevQueue 개인정보처리방침</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container-wide">
+    <div class="card" style="max-width:640px; margin:2rem auto; font-size:14px; line-height:1.7;">
+        <h2>DevQueue 개인정보처리방침</h2>
+        <p>DevQueue는 개발 문서·영상 링크와 단어장을 저장하는 학습용 서비스입니다.</p>
+        <h3>모으는 정보</h3>
+        <ul>
+            <li>가입 정보: 아이디, 비밀번호(복원할 수 없는 형태로 저장), 닉네임, 직종(선택), 이메일(선택)</li>
+            <li>Google 로그인: Google 계정 고유 번호, 이메일, 이름</li>
+            <li>이용 기록: 저장한 링크, 메모, 단어</li>
+        </ul>
+        <h3>쓰는 목적</h3>
+        <p>로그인, 저장한 내용 보여주기, 이메일 인증과 비밀번호 재설정 메일 발송에만 씁니다. 다른 곳에 팔거나 제공하지 않습니다.</p>
+        <h3>처리 위탁</h3>
+        <p>서비스와 데이터는 Amazon Web Services에서 운영하고, 메일은 Google(Gmail)로 보냅니다.</p>
+        <h3>보관과 삭제</h3>
+        <p>탈퇴하면 계정, 저장한 링크, 단어가 삭제됩니다. 데이터베이스 백업에는 백업 보관 기간 동안 남을 수 있습니다.</p>
+        <h3>문의</h3>
+        <p>ksah1016@gmail.com</p>
+        <p style="margin-top:16px;"><a th:href="@{/login}">로그인으로 가기</a></p>
+    </div>
+</div>
+</body>
+</html>

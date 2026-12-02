@@ -10,6 +10,7 @@
     <div class="card" style="max-width:420px; margin:0 auto;">
         <h2 style="margin-bottom:12px;">내 정보</h2>
         <p th:if="${message}" th:text="${message}" style="color:#3B6D11; font-size:13px; margin-bottom:12px;"></p>
+        <p th:if="${googleLinked}" style="font-size:12px; color:#3B6D11; margin-bottom:12px;">Google 계정이 연결돼 있어요.</p>
 
         <form th:action="@{/mypage}" th:object="${myPageForm}" method="post">
             <div th:if="${hasPassword}" style="margin-bottom:8px;">

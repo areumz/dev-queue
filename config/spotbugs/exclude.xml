@@ -9,4 +9,9 @@
         <Class name="com.areumz.devqueue.service.GoogleAccountService$Login"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
+    <!-- False positive: same as above. Outcome only carries the saved JPA entity from the link service to the controller. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.AccountLinkService$Outcome"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 </FindBugsFilter>

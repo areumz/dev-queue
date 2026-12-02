@@ -82,6 +82,7 @@ public class MyPageController {
         model.addAttribute("loginUser", loginUser);
         model.addAttribute("username", user.getUsername());
         model.addAttribute("hasPassword", user.hasPassword());
+        model.addAttribute("googleLinked", user.getGoogleSub() != null);
         model.addAttribute("hasEmail", user.getEmail() != null);
         model.addAttribute("emailVerified", user.isEmailVerified());
     }

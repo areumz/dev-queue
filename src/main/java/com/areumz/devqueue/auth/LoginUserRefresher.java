@@ -11,7 +11,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
-/** 마이페이지 정보 수정 후 로그인 사용자 정보 갱신 */
+/** 로그인 사용자 정보를 세션에 저장한다(마이페이지 수정, Google 계정 연결 후 로그인). */
 @Component
 public class LoginUserRefresher {
 
