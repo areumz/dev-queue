@@ -8,9 +8,9 @@ v2 기능(API 분리, 확장 프로그램, 추천)을 올리기 전에 바닥을
 | a | [테스트 기반](a-test-foundation-brainstorming.md) | 외부 DB 없이 테스트가 돌고, CI가 실패한 PR을 막는다 | 완료 (PR #15) |
 | b | [버그·보안 수정 + 최소 Spring Security](b-security-fixes-brainstorming.md) | 브리프 1장 수정. IDOR 재현 테스트가 첫 작업 | 완료 (PR #16, #17) |
 | c-1 | [마이페이지](c1-mypage-brainstorming.md) | 정보 수정, 비밀번호 변경, 탈퇴, 이메일 칸 추가. 닉네임을 바꾸면 세션의 `LoginUser`도 같이 갱신 | 완료 (PR #18) |
-| c-2 | [비밀번호 찾기·이메일 인증](c2-password-reset-brainstorming.md) | 메일 발송, 만료되는 1회용 토큰, 이메일 소유 확인. 인증된 이메일만 유일 | 구현 완료, PR 리뷰 대기 |
-| c-3 | SNS 로그인 | OAuth2 Client. 시작 전에 할 가치가 있는지 다시 판단 | 대기 |
-| d | `user_event` 로그 | 추천·평가에 쓸 행동 기록을 쌓기 시작. 운영 설정 정리(`ddl-auto`, Flyway), `username` 유니크 제약(동시 가입 중복 방지)도 여기서 | 대기 |
+| c-2 | [비밀번호 찾기·이메일 인증](c2-password-reset-brainstorming.md) | 메일 발송, 만료되는 1회용 토큰, 이메일 소유 확인. 인증된 이메일만 유일 | 완료 (PR #19) |
+| c-3 | [Google 로그인](c3-google-login-brainstorming.md) | OAuth2 Client(Google만, 학습 목적). 계정 연결, 비밀번호 없는 계정, 유니크 제약 | 구현 완료, PR 리뷰 대기 |
+| d | `user_event` 로그 | 추천·평가에 쓸 행동 기록을 쌓기 시작. 운영 설정 정리(`ddl-auto`, Flyway)도 여기서 | 대기 |
 
 ## 순서를 이렇게 정한 이유
 
@@ -25,7 +25,9 @@ v2 기능(API 분리, 확장 프로그램, 추천)을 올리기 전에 바닥을
 - c-1 → c-2: `User.email` 칸(인증 없이 저장됨. 인증 전에는 중복 허용, **인증된 이메일만 유일**). c-2에서 **이메일 소유 확인(인증 메일)**을 붙인 뒤에야 비밀번호 찾기에 연결한다.
 - c-1 → c-3 이후: 비밀번호 변경·탈퇴 때 **다른 기기의 세션이 유지되는 한계**. 모든 세션을 끊는 방식(`SessionRegistry` 또는 DB 세션)은 로그인 방식이 늘어나는 c-3 또는 d 이후에 다시 판단한다. (탈퇴 후 남은 세션으로 주인 없는 글이 생길 수 있다.)
 - c-2 → d: IP별 요청 제한(가입·마이페이지 포함, 메일 폭탄 방지), 재시도하는 영속 메일 큐, 재설정 후 다른 기기 세션 종료(`SessionRegistry`), `email_token.user_id` 인덱스, 토큰 원자적 소비(조건부 UPDATE).
-- c → d: `username` DB 유니크 제약과 **인증된 이메일만 유일**한 제약(생성 칼럼 + 유니크 인덱스 등. 두 계정이 같은 이메일을 동시에 인증하는 경쟁이 앱 코드 검사만으로는 막히지 않는다). `GET /articles`가 팝업을 소진하는 문제의 정책 결정. 글을 지우는 다른 경로가 생기면 DB 외래 키(`ON DELETE CASCADE`)로 단어·글을 지우도록 테이블 변경.
+- c-3 → d: 이번에 손으로 실행한 DB 변경 SQL을 Flyway의 첫 기록으로 옮긴다. 비밀번호 로그인 시도 제한.
+- c-3 → v2-1: 인증 구조(세션/토큰, Next.js 분리)를 정할 때 다시 손볼 부분은 [c-3 설계 8장](c3-google-login-brainstorming.md).
+- c → d: `GET /articles`가 팝업을 소진하는 문제의 정책 결정. 글을 지우는 다른 경로가 생기면 DB 외래 키(`ON DELETE CASCADE`)로 단어·글을 지우도록 테이블 변경.
 
 ## 브리프에서 바뀐 점
 

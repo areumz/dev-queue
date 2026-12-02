@@ -23,6 +23,11 @@ public class JpaUserRepository implements UserRepository {
     }
 
     @Override
+    public User saveAndFlush(User user) {
+        return springDataJpaUserRepository.saveAndFlush(user);
+    }
+
+    @Override
     public Optional<User> findById(Long id) {
         return springDataJpaUserRepository.findById(id);
     }
@@ -30,6 +35,11 @@ public class JpaUserRepository implements UserRepository {
     @Override
     public Optional<User> findByUsername(String username) {
         return springDataJpaUserRepository.findByUsername(username);
+    }
+
+    @Override
+    public Optional<User> findByGoogleSub(String googleSub) {
+        return springDataJpaUserRepository.findByGoogleSub(googleSub);
     }
 
     @Override

@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.areumz.devqueue.auth.PendingGoogleLink;
+import com.areumz.devqueue.service.GoogleAccountService.Link;
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
 import com.areumz.devqueue.domain.EmailTokenType;
@@ -16,9 +18,11 @@ import com.areumz.devqueue.repository.VocabularyRepository;
 import com.areumz.devqueue.service.TokenService;
 import com.areumz.devqueue.support.IntegrationTest;
 import com.areumz.devqueue.support.TestAuth;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -118,6 +122,26 @@ class FormCsrfFieldTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(html).contains("/mypage/verify-email");
         assertEveryFormHasCsrfField(html);
+    }
+
+    @Test
+    void verifyEmailFormHasCsrfField() throws Exception {
+        User eve = userRepository.save(new User("eve", "hashed", "이브", Role.BACKEND, null, "eve@x.com"));
+        String raw = tokenService.issue(eve.getId(), EmailTokenType.VERIFY_EMAIL).orElseThrow();
+        assertEveryFormHasCsrfField(html("/verify-email?token=" + raw, false));
+    }
+
+    @Test
+    void oauthLinkFormsHaveCsrfFields() throws Exception {
+        User eve = new User("eve", "hashed", "이브", Role.BACKEND, null, "eve@x.com");
+        eve.verifyEmail();
+        eve = userRepository.save(eve);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(PendingGoogleLink.SESSION_KEY,
+                new PendingGoogleLink(new Link(eve.getId(), "sub-1", "eve@x.com"), Instant.now()));
+
+        assertEveryFormHasCsrfField(mockMvc.perform(get("/oauth/link").session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
     }
 
     private String html(String path, boolean login) throws Exception {

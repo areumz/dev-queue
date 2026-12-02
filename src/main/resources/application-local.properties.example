@@ -17,3 +17,7 @@ app.base-url=http://localhost:8080
 #spring.mail.password=
 #spring.mail.properties.mail.smtp.auth=true
 #spring.mail.properties.mail.smtp.starttls.enable=true
+
+# Google 로그인: 값이 없으면 앱이 시작되지 않음. 실제 로그인을 안 해 보면 아무 글자나 넣는다.
+spring.security.oauth2.client.registration.google.client-id=dummy-client-id
+spring.security.oauth2.client.registration.google.client-secret=dummy-client-secret
