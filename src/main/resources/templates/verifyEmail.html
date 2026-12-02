@@ -1,0 +1,21 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- 주소에 토큰이 있는 페이지라서, 다른 사이트로 가는 요청에 주소(Referer)를 실어 보내지 않게 한다 -->
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="center-screen" style="display:flex; justify-content:center; padding-top:4rem;">
+    <div class="card" style="width:320px;">
+        <h2 style="margin-bottom:12px;">이메일 인증</h2>
+        <p style="font-size:14px; margin-bottom:8px;">계정: <strong th:text="${account}"></strong></p>
+        <p style="font-size:13px; color:#C0392B; margin-bottom:16px;">본인이 만든 계정이 아니면 누르지 마세요.</p>
+        <form th:action="@{/verify-email}" method="post">
+            <input type="hidden" name="token" th:value="${token}">
+            <button type="submit" class="btn-primary" style="width:100%;">인증하기</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

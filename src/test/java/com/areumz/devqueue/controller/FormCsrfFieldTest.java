@@ -120,6 +120,13 @@ class FormCsrfFieldTest {
         assertEveryFormHasCsrfField(html);
     }
 
+    @Test
+    void verifyEmailFormHasCsrfField() throws Exception {
+        User eve = userRepository.save(new User("eve", "hashed", "이브", Role.BACKEND, null, "eve@x.com"));
+        String raw = tokenService.issue(eve.getId(), EmailTokenType.VERIFY_EMAIL).orElseThrow();
+        assertEveryFormHasCsrfField(html("/verify-email?token=" + raw, false));
+    }
+
     private String html(String path, boolean login) throws Exception {
         var request = get(path);
         if (login) {

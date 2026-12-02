@@ -28,7 +28,7 @@
                 <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color:#C0392B; font-size:12px; margin-top:4px;"></p>
                 <p th:if="${hasEmail}" style="font-size:12px; margin-top:4px;">
                     <span th:if="${emailVerified}" style="color:#3B6D11;">인증됨</span>
-                    <span th:unless="${emailVerified}" style="color:#C0392B;">미인증 (메일의 링크를 눌러 인증해 주세요)</span>
+                    <span th:unless="${emailVerified}" style="color:#C0392B;">미인증 (메일의 링크를 열고 인증하기 버튼을 눌러 주세요)</span>
                 </p>
             </div>
             <div style="margin-bottom:14px;">

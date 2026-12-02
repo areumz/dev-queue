@@ -5,6 +5,10 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
+@Table(uniqueConstraints = {
+        @UniqueConstraint(name = "uk_user_username", columnNames = "username"),
+        @UniqueConstraint(name = "uk_user_google_sub", columnNames = "google_sub"),
+        @UniqueConstraint(name = "uk_user_verified_email", columnNames = "verified_email")})
 public class User {
 
     @Id
@@ -24,6 +28,14 @@ public class User {
     private String email;
 
     private boolean emailVerified;
+
+    /** Google 고유 번호. 연결하지 않았으면 null */
+    @Column(name = "google_sub")
+    private String googleSub;
+
+    /** 인증된 이메일만 담는다. 유니크 제약용(NULL은 여러 개 허용). emailVerified와 항상 같이 바뀐다. */
+    @Column(name = "verified_email")
+    private String verifiedEmail;
 
     protected User() {
     }
@@ -79,8 +91,25 @@ public class User {
         return emailVerified;
     }
 
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public String getVerifiedEmail() {
+        return verifiedEmail;
+    }
+
+    public boolean hasPassword() {
+        return password != null;
+    }
+
+    public void linkGoogle(String googleSub) {
+        this.googleSub = googleSub;
+    }
+
     public void verifyEmail() {
         this.emailVerified = true;
+        this.verifiedEmail = this.email;
     }
 
     public LocalDate getLastPopupDate() {
@@ -100,6 +129,7 @@ public class User {
         this.email = email;
         if (emailChanged) {
             this.emailVerified = false;
+            this.verifiedEmail = null;
         }
         return emailChanged;
     }

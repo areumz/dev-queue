@@ -9,6 +9,7 @@ import com.areumz.devqueue.repository.ArticleRepository;
 import com.areumz.devqueue.repository.UserRepository;
 import com.areumz.devqueue.repository.VocabularyRepository;
 import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,8 +50,12 @@ public class UserService {
 
         // 2. 비밀번호 암호화 후 저장. 이메일은 중복을 검사하지 않는다(인증할 때 검사).
         String encodedPassword = passwordEncoder.encode(rawPassword);
-        return userRepository.save(
-                new User(username, encodedPassword, nickname, role, roleDetail, normalizeEmail(email)));
+        try {
+            return userRepository.save(
+                    new User(username, encodedPassword, nickname, role, roleDetail, normalizeEmail(email)));
+        } catch (DataIntegrityViolationException e) {
+            throw new DuplicateUsernameException();   // 같은 아이디 가입이 동시에 들어온 경우
+        }
     }
 
     public User getUser(Long id) {

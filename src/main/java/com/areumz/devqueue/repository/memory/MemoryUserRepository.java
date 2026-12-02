@@ -25,6 +25,15 @@ public class MemoryUserRepository implements UserRepository {
     }
 
     @Override
+    public User saveAndFlush(User user) {
+        if (user.getId() == null) {
+            return save(user);
+        }
+        users.put(user.getId(), user);
+        return user;
+    }
+
+    @Override
     public Optional<User> findById(Long id) {
         return Optional.ofNullable(users.get(id));
     }

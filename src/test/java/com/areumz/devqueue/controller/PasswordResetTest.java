@@ -130,17 +130,6 @@ class PasswordResetTest {
     }
 
     @Test
-    void twoVerifiedOwnersOfTheSameEmailGetNoMail() throws Exception {
-        User other = new User("alice2", passwordEncoder.encode("oldpassword3"), "앨리스2", Role.BACKEND, null, "a@x.com");
-        other.verifyEmail();
-        userRepository.save(other);
-
-        forgot("a@x.com").andExpect(status().isOk());
-
-        assertThat(mailSender.sent()).isEmpty();
-    }
-
-    @Test
     void blankAndMalformedEmailsShowFormErrors() throws Exception {
         forgot("").andExpect(status().isOk())
                 .andExpect(content().string(containsString("이메일을 입력해주세요.")));
@@ -247,7 +236,7 @@ class PasswordResetTest {
 
         reset(token, NEW_PASSWORD).andExpect(redirectedUrl("/login?reset"));
 
-        mockMvc.perform(get("/verify-email").param("token", verifyToken))
+        mockMvc.perform(post("/verify-email").with(csrf()).param("token", verifyToken))
                 .andExpect(content().string(containsString(INVALID)));
     }
 

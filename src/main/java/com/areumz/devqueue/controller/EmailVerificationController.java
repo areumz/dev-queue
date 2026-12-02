@@ -22,20 +22,33 @@ public class EmailVerificationController {
         this.verificationService = verificationService;
     }
 
-    /** 로그인 없이 열림(메일 앱에서 누르면 로그인이 풀린 브라우저가 열리는 경우가 많음). 토큰이 없어도 같은 안내를 보여줌. */
+    /** 로그인 없이 열린다. 상태를 바꾸지 않고 확인 화면만 보여준다(메일 도구가 링크를 미리 열어도 인증되지 않게). */
     @GetMapping("/verify-email")
+    public String confirm(@RequestParam(defaultValue = "") String token, Model model) {
+        try {
+            model.addAttribute("account", verificationService.accountLabel(token));
+        } catch (InvalidTokenException e) {
+            return result(model, "링크를 확인해 주세요", e.getMessage());
+        }
+        model.addAttribute("token", token);
+        return "verifyEmail";
+    }
+
+    @PostMapping("/verify-email")
     public String verify(@RequestParam(defaultValue = "") String token, Model model) {
         try {
             verificationService.verify(token);
-            model.addAttribute("title", "이메일 인증이 완료되었어요");
-            model.addAttribute("message", "이제 이 이메일로 비밀번호를 되찾을 수 있어요.");
         } catch (InvalidTokenException e) {
-            model.addAttribute("title", "링크를 확인해 주세요");
-            model.addAttribute("message", e.getMessage());
+            return result(model, "링크를 확인해 주세요", e.getMessage());
         } catch (DuplicateEmailException e) {
-            model.addAttribute("title", "인증할 수 없어요");
-            model.addAttribute("message", e.getMessage());
+            return result(model, "인증할 수 없어요", e.getMessage());
         }
+        return result(model, "이메일 인증이 완료되었어요", "이제 이 이메일로 비밀번호를 되찾을 수 있어요.");
+    }
+
+    private String result(Model model, String title, String message) {
+        model.addAttribute("title", title);
+        model.addAttribute("message", message);
         return "tokenResult";
     }
 

@@ -12,6 +12,7 @@ import com.areumz.devqueue.repository.UserRepository;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,12 +79,28 @@ public class EmailVerificationService {
             throw new DuplicateEmailException();
         }
         user.verifyEmail();
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new DuplicateEmailException();   // 같은 이메일 인증이 동시에 들어온 경우
+        }
         tokenService.consume(token);
+    }
+
+    /** 확인 화면에 보여줄 계정 이름. 상태를 바꾸지 않는다. */
+    public String accountLabel(String rawToken) {
+        EmailToken token = tokenService.findValid(rawToken, EmailTokenType.VERIFY_EMAIL)
+                .orElseThrow(InvalidTokenException::new);
+        User user = userRepository.findById(token.getUserId()).orElseThrow(InvalidTokenException::new);
+        if (user.getEmail() == null) {
+            throw new InvalidTokenException();
+        }
+        return user.hasPassword() ? user.getUsername() : user.getNickname();
     }
 
     private String body(String rawToken) {
         return "DevQueue 이메일 인증\n\n"
-                + "아래 링크를 눌러 이메일 인증을 완료해 주세요. 링크는 24시간 동안만 쓸 수 있어요.\n\n"
+                + "아래 링크를 열고 '인증하기' 버튼을 눌러 주세요. 링크는 24시간 동안만 쓸 수 있어요.\n\n"
                 + mailLinks.verifyEmail(rawToken) + "\n\n"
                 + "본인이 요청하지 않았다면 이 메일을 무시해 주세요.";
     }
