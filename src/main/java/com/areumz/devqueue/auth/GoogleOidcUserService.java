@@ -13,7 +13,7 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
-/** 로그인이 허용될 때만 사용자를 돌려준다. 그 밖에는 예외를 던져 로그인 상태가 생기지 않게 한다. */
+/** 로그인이 허용될 때만 사용자 return. 그 밖에는 예외를 던져 로그인x */
 @Service
 public class GoogleOidcUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
 
@@ -32,7 +32,8 @@ public class GoogleOidcUserService implements OAuth2UserService<OidcUserRequest,
 
     @Override
     public OidcUser loadUser(OidcUserRequest request) {
-        // 인터페이스 선언상 null일 수 있다. OidcUserService는 null을 돌려주지 않는다.
+        // 기본 구현체인 OidcUserService는 null을 반환하지 않지만,
+        // 다른 구현체가 사용될 경우를 대비해 null 반환을 방어
         OidcUser google = Objects.requireNonNull(delegate.loadUser(request));
         Decision decision = accounts.decide(google.getSubject(), google.getEmail(),
                 Boolean.TRUE.equals(google.getEmailVerified()), google.getFullName());

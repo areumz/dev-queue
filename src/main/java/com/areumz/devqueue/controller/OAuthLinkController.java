@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Google을 기존 계정에 연결한다. 여기까지는 로그인 전 상태다. */
+/** Google을 기존 계정에 연결. 여기까지는 로그인 전 상태. */
 @Controller
 public class OAuthLinkController {
 

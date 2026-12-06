@@ -6,7 +6,7 @@ import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
-/** Google로 로그인한 사용자. LoginUser이므로 기존 화면 코드는 그대로 동작한다. */
+/** Google로 로그인한 사용자. LoginUser이므로 기존 화면 코드는 그대로 동작. */
 public class GoogleLoginUser extends LoginUser implements OidcUser {
     private static final long serialVersionUID = 1L;
 

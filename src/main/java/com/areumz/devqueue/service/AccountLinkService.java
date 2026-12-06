@@ -24,14 +24,14 @@ public class AccountLinkService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** 지금도 연결할 수 있는 계정(설계 4-1의 3번 조건). */
+    /** 지금도 여전히 연결할 수 있는 계정인지 확인 */
     public Optional<User> candidate(PendingGoogleLink pending) {
         return userRepository.findById(pending.getLink().userId())
                 .filter(user -> user.hasPassword() && user.getGoogleSub() == null
                         && pending.getLink().email().equals(user.getVerifiedEmail()));
     }
 
-    // 일부러 @Transactional을 붙이지 않는다: 저장이 거절되면 그 자리에서 잡아 안내로 바꾼다.
+    // 일부러 @Transactional x: 저장이 거절되면 그 자리에서 잡아 안내로 변경
     public Outcome link(PendingGoogleLink pending, String rawPassword) {
         Optional<User> candidate = candidate(pending);
         if (candidate.isEmpty()) {

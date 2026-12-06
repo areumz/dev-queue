@@ -27,7 +27,7 @@ public class GoogleLoginFailureHandler implements AuthenticationFailureHandler {
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                         AuthenticationException exception) throws IOException {
         if (exception instanceof GoogleLinkRequiredException link) {
-            // 남이 심어 둔 세션에 연결 대기를 담지 않게 세션 ID와 CSRF 토큰을 바꾼다(세션 고정 공격 방지)
+            // 남이 심어 둔 세션에 연결 대기를 담지 않게 세션 ID와 CSRF 토큰을 바꿈(세션 고정 공격 방지)
             request.getSession();
             request.changeSessionId();
             new HttpSessionCsrfTokenRepository().saveToken(null, request, response);
@@ -42,7 +42,7 @@ public class GoogleLoginFailureHandler implements AuthenticationFailureHandler {
         response.sendRedirect(request.getContextPath() + "/login?google=" + code);
     }
 
-    /** 로그에는 OAuth2 오류 코드만 남긴다. 설명·예외 문구에는 개인정보가 실릴 수 있다. */
+    /** 로그에는 OAuth2 오류 코드만 남김. (설명·예외 문구에는 개인정보가 실릴 수 있음) */
     private static String errorCode(AuthenticationException exception) {
         if (!(exception instanceof OAuth2AuthenticationException oauth)) {
             return "unknown";

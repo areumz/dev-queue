@@ -31,7 +31,7 @@ public class PendingGoogleLink implements Serializable {
         return !now.isBefore(createdAt.plus(TTL));
     }
 
-    /** 시도 횟수를 먼저 올리고 돌려준다. 동시에 여러 번 보내도 5번을 넘기지 못하게. */
+    /** 시도 횟수를 먼저 올리고 return (동시에 여러 번 보내도 5번을 넘기지 못하도록) */
     public int nextAttempt() {
         return attempts.incrementAndGet();
     }
