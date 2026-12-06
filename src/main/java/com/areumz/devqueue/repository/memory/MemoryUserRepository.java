@@ -25,6 +25,15 @@ public class MemoryUserRepository implements UserRepository {
     }
 
     @Override
+    public User saveAndFlush(User user) {
+        if (user.getId() == null) {
+            return save(user);
+        }
+        users.put(user.getId(), user);
+        return user;
+    }
+
+    @Override
     public Optional<User> findById(Long id) {
         return Optional.ofNullable(users.get(id));
     }
@@ -33,6 +42,13 @@ public class MemoryUserRepository implements UserRepository {
     public Optional<User> findByUsername(String username) {
         return users.values().stream()
                 .filter(user->user.getUsername().equals(username))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<User> findByGoogleSub(String googleSub) {
+        return users.values().stream()
+                .filter(user -> googleSub.equals(user.getGoogleSub()))
                 .findFirst();
     }
 

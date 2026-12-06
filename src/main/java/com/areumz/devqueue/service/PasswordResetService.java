@@ -49,17 +49,16 @@ public class PasswordResetService {
         try {
             List<User> owners = userRepository.findVerifiedByEmail(rawEmail);
             if (owners.size() != 1) {
-                // 0명이면 무시. 2명 이상은 동시에 같은 이메일을 인증한 드문 경우라 누구에게도 보내지 않음
-                if (owners.size() > 1) {
-                    LOG.warn("password reset skipped: one verified email belongs to {} accounts", owners.size());
-                }
-                return;
+                return;   // 0명이면 무시(인증된 이메일은 유일)
             }
-            Optional<String> rawToken = tokenService.issue(owners.get(0).getId(), EmailTokenType.RESET_PASSWORD);
+            User owner = owners.get(0);
+            // 안내 메일도 토큰 발급을 거쳐 같은 시간당 3회 제한. 비밀번호 없는 계정에는 토큰을 보내지 않음.
+            Optional<String> rawToken = tokenService.issue(owner.getId(), EmailTokenType.RESET_PASSWORD);
             if (rawToken.isEmpty()) {
                 return;
             }
-            mailSender.send(rawEmail, SUBJECT, body(rawToken.get()));
+            String body = owner.hasPassword() ? body(rawToken.get()) : googleBody();
+            mailSender.send(rawEmail, SUBJECT, body);
         } catch (RuntimeException e) {
             LOG.warn("password reset mail failed: {}", e.getClass().getSimpleName());
         }
@@ -74,9 +73,16 @@ public class PasswordResetService {
     public void resetPassword(String rawToken, String newPassword) {
         EmailToken token = tokenService.findValid(rawToken, EmailTokenType.RESET_PASSWORD)
                 .orElseThrow(InvalidTokenException::new);
-        User user = userRepository.findById(token.getUserId()).orElseThrow(InvalidTokenException::new);
+        User user = userRepository.findById(token.getUserId()).filter(User::hasPassword)
+                .orElseThrow(InvalidTokenException::new);
         user.changePassword(passwordEncoder.encode(newPassword));
         tokenService.invalidateAllOpen(user.getId());
+    }
+
+    private String googleBody() {
+        return "DevQueue 로그인 안내\n\n"
+                + "이 이메일의 계정은 비밀번호가 없어요. DevQueue 로그인 화면에서 Google로 로그인해 주세요.\n\n"
+                + "본인이 요청하지 않았다면 이 메일을 무시해 주세요.";
     }
 
     private String body(String rawToken) {

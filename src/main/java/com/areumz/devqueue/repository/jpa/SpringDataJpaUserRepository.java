@@ -8,5 +8,6 @@ import java.util.Optional;
 
 public interface SpringDataJpaUserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
+    Optional<User> findByGoogleSub(String googleSub);
     List<User> findByEmailAndEmailVerifiedTrue(String email);
 }

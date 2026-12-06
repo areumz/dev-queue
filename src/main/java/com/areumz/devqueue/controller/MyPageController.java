@@ -4,6 +4,7 @@ import com.areumz.devqueue.auth.LoginUser;
 import com.areumz.devqueue.auth.LoginUserRefresher;
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
+import com.areumz.devqueue.exception.WrongConfirmPhraseException;
 import com.areumz.devqueue.exception.WrongPasswordException;
 import com.areumz.devqueue.service.EmailVerificationService;
 import com.areumz.devqueue.service.EmailVerificationService.SendResult;
@@ -80,12 +81,15 @@ public class MyPageController {
     private void addCommon(Model model, LoginUser loginUser, User user) {
         model.addAttribute("loginUser", loginUser);
         model.addAttribute("username", user.getUsername());
+        model.addAttribute("hasPassword", user.hasPassword());
+        model.addAttribute("googleLinked", user.getGoogleSub() != null);
         model.addAttribute("hasEmail", user.getEmail() != null);
         model.addAttribute("emailVerified", user.isEmailVerified());
     }
 
     @GetMapping("/mypage/password")
     public String passwordForm(Model model, @AuthenticationPrincipal LoginUser loginUser) {
+        userService.requirePasswordUser(loginUser.getId());
         model.addAttribute("passwordChangeForm", new PasswordChangeForm());
         model.addAttribute("loginUser", loginUser);
         return "passwordChange";
@@ -96,6 +100,7 @@ public class MyPageController {
                                  BindingResult bindingResult, Model model,
                                  @AuthenticationPrincipal LoginUser loginUser,
                                  HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        userService.requirePasswordUser(loginUser.getId());
         model.addAttribute("loginUser", loginUser);
         if (bindingResult.hasErrors()) {
             return "passwordChange";
@@ -114,22 +119,28 @@ public class MyPageController {
 
     @GetMapping("/mypage/withdraw")
     public String withdrawForm(Model model, @AuthenticationPrincipal LoginUser loginUser) {
-        model.addAttribute("loginUser", loginUser);
+        addWithdrawModel(model, loginUser);
         return "withdraw";
     }
 
     @PostMapping("/mypage/withdraw")
-    public String withdraw(@RequestParam(defaultValue = "") String password, Model model,
+    public String withdraw(@RequestParam(defaultValue = "") String password,
+                           @RequestParam(defaultValue = "") String confirmPhrase, Model model,
                            @AuthenticationPrincipal LoginUser loginUser, Authentication authentication,
                            HttpServletRequest request, HttpServletResponse response) {
         try {
-            userService.withdraw(loginUser.getId(), password);
-        } catch (WrongPasswordException e) {
-            model.addAttribute("loginUser", loginUser);
+            userService.withdraw(loginUser.getId(), password, confirmPhrase);
+        } catch (WrongPasswordException | WrongConfirmPhraseException e) {
+            addWithdrawModel(model, loginUser);
             model.addAttribute("error", e.getMessage());
             return "withdraw";
         }
         new SecurityContextLogoutHandler().logout(request, response, authentication);   // 세션 끊음
         return "redirect:/login?withdrawn";   // 세션이 끊겨서 플래시 메시지를 못 씀
+    }
+
+    private void addWithdrawModel(Model model, LoginUser loginUser) {
+        model.addAttribute("loginUser", loginUser);
+        model.addAttribute("hasPassword", userService.getUser(loginUser.getId()).hasPassword());
     }
 }

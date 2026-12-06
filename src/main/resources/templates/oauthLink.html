@@ -1,0 +1,23 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="center-screen" style="display:flex; justify-content:center; padding-top:4rem;">
+    <div class="card" style="width:320px;">
+        <h2 style="margin-bottom:12px;">Google 계정 연결</h2>
+        <p style="font-size:14px; margin-bottom:12px;">이 이메일로 만든 계정 <strong th:text="${username}"></strong>이 있어요. 비밀번호를 입력하면 Google 계정을 연결해요.</p>
+        <p th:if="${error}" th:text="${error}" style="color:#C0392B; font-size:12px; margin-bottom:8px;"></p>
+        <form th:action="@{/oauth/link}" method="post">
+            <input type="password" name="password" placeholder="비밀번호" style="margin-bottom:8px;">
+            <button type="submit" class="btn-primary" style="width:100%;">연결하기</button>
+        </form>
+        <form th:action="@{/oauth/link}" method="post" style="margin-top:8px;">
+            <button type="submit" name="cancel" class="btn-secondary" style="width:100%;">연결하지 않고 아이디로 로그인</button>
+        </form>
+        <p style="font-size:13px; text-align:center; margin-top:12px;"><a th:href="@{/forgot-password}" style="color:#888;">비밀번호를 잊으셨나요?</a></p>
+    </div>
+</div>
+</body>
+</html>

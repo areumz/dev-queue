@@ -4,4 +4,14 @@
     <Match>
         <Bug pattern="EI_EXPOSE_REP2"/>
     </Match>
+    <!-- False positive: Login only carries the JPA entity from the service to the principal factory. Copying an entity would detach it from JPA. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.GoogleAccountService$Login"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <!-- False positive: same as above. Outcome only carries the saved JPA entity from the link service to the controller. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.AccountLinkService$Outcome"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 </FindBugsFilter>

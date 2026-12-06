@@ -10,9 +10,10 @@
     <div class="card" style="max-width:420px; margin:0 auto;">
         <h2 style="margin-bottom:12px;">내 정보</h2>
         <p th:if="${message}" th:text="${message}" style="color:#3B6D11; font-size:13px; margin-bottom:12px;"></p>
+        <p th:if="${googleLinked}" style="font-size:12px; color:#3B6D11; margin-bottom:12px;">Google 계정이 연결돼 있어요.</p>
 
         <form th:action="@{/mypage}" th:object="${myPageForm}" method="post">
-            <div style="margin-bottom:8px;">
+            <div th:if="${hasPassword}" style="margin-bottom:8px;">
                 <label style="font-size:13px; color:#888;">아이디 (바꿀 수 없어요)</label>
                 <input type="text" th:value="${username}" readonly>
             </div>
@@ -28,7 +29,7 @@
                 <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color:#C0392B; font-size:12px; margin-top:4px;"></p>
                 <p th:if="${hasEmail}" style="font-size:12px; margin-top:4px;">
                     <span th:if="${emailVerified}" style="color:#3B6D11;">인증됨</span>
-                    <span th:unless="${emailVerified}" style="color:#C0392B;">미인증 (메일의 링크를 눌러 인증해 주세요)</span>
+                    <span th:unless="${emailVerified}" style="color:#C0392B;">미인증 (메일의 링크를 열고 인증하기 버튼을 눌러 주세요)</span>
                 </p>
             </div>
             <div style="margin-bottom:14px;">
@@ -48,7 +49,7 @@
         <p style="font-size:12px; color:#888; margin-bottom:8px;">이메일 인증을 마치면 비밀번호를 잊었을 때 메일로 되찾을 수 있어요. 스팸함도 확인해 주세요.</p>
         <button type="submit" class="btn-secondary">인증 메일 다시 보내기</button>
     </form>
-    <p style="margin-top:12px; text-align:center;"><a th:href="@{/mypage/password}">비밀번호 변경</a></p>
+    <p th:if="${hasPassword}" style="margin-top:12px; text-align:center;"><a th:href="@{/mypage/password}">비밀번호 변경</a></p>
     <p style="margin-top:4px; text-align:center;"><a th:href="@{/mypage/withdraw}">회원 탈퇴</a></p>
 </div>
 <script>

@@ -149,7 +149,7 @@ Thanks to the repository interfaces designed in Phase 1, switching from the in-m
 ## 🔮 다음 계획 (v2 이후) / Roadmap (v2+)
 
 - 개발자 유형(프론트/백엔드/기타)별 인기 링크 랭킹 / Popular-link rankings by developer role (Frontend/Backend/Etc)
-- Gmail OAuth2 소셜 로그인 추가 / Gmail OAuth2 social login
+- ~~Gmail OAuth2 소셜 로그인 추가 / Gmail OAuth2 social login~~ (완료: Google 로그인 / Done: Google login)
 - Category 동적 관리 (현재는 Enum 고정) / Dynamic category management (currently a fixed Enum)
 - RDS 퍼블릭 액세스 비활성화 + Bastion Host 패턴 적용 / Disable RDS public access + adopt a Bastion Host pattern (security hardening)
 - 도메인 동적 IP 대응, HTTPS(SSL 인증서) 적용 / Handle dynamic IP for the domain, add HTTPS (SSL certificate)

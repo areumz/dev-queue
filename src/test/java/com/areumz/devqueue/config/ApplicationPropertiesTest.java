@@ -21,4 +21,15 @@ class ApplicationPropertiesTest {
                 .doesNotContainKey("app.mail.enabled")
                 .doesNotContainKey("app.base-url");
     }
+
+    @Test
+    void googleSecretsInMainPropertiesArePlaceholdersOnly() throws IOException {
+        Properties properties = new Properties();
+        try (InputStream in = new ClassPathResource("application.properties").getInputStream()) {
+            properties.load(in);
+        }
+        String prefix = "spring.security.oauth2.client.registration.google.";
+        assertThat(properties.getProperty(prefix + "client-id")).isEqualTo("${GOOGLE_CLIENT_ID}");
+        assertThat(properties.getProperty(prefix + "client-secret")).isEqualTo("${GOOGLE_CLIENT_SECRET}");
+    }
 }

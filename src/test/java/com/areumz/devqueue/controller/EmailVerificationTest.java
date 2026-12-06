@@ -90,7 +90,12 @@ class EmailVerificationTest {
                 .param("nickname", "앨리스").param("role", "BACKEND").param("email", email));
     }
 
+    /** 확인 화면의 "인증하기" 버튼을 누르는 것 */
     private ResultActions verifyLink(String token) throws Exception {
+        return mockMvc.perform(post("/verify-email").with(csrf()).param("token", token));
+    }
+
+    private ResultActions openLink(String token) throws Exception {
         return mockMvc.perform(get("/verify-email").param("token", token));
     }
 
@@ -145,6 +150,7 @@ class EmailVerificationTest {
                 .andExpect(content().string(containsString("인증이 완료")));
 
         assertThat(isVerified(alice)).isTrue();
+        assertThat(userRepository.findById(alice.getId()).orElseThrow().getVerifiedEmail()).isEqualTo("a@x.com");
     }
 
     @Test
@@ -190,6 +196,43 @@ class EmailVerificationTest {
     void openingTheLinkWithoutATokenShowsTheSamePage() throws Exception {
         mockMvc.perform(get("/verify-email")).andExpect(status().isOk())
                 .andExpect(content().string(containsString(INVALID)));
+    }
+
+    @Test
+    void openingTheLinkShowsAConfirmPageAndChangesNothing() throws Exception {
+        verificationService.sendVerification(alice.getId());
+        String token = lastToken();
+
+        openLink(token).andExpect(status().isOk())
+                .andExpect(content().string(containsString("alice")))
+                .andExpect(content().string(containsString("본인이 만든 계정이 아니면 누르지 마세요.")))
+                .andExpect(content().string(containsString("no-referrer")));
+
+        assertThat(isVerified(alice)).isFalse();
+        assertThat(tokenService.findValid(token, EmailTokenType.VERIFY_EMAIL)).isPresent();
+    }
+
+    @Test
+    void confirmPageShowsTheNicknameOfAPasswordlessAccountNotTheGeneratedUsername() throws Exception {
+        User google = userRepository.save(new User("google_abc123", null, "구글이", null, null, "g@x.com"));
+        verificationService.sendVerification(google.getId());
+
+        openLink(lastToken()).andExpect(status().isOk())
+                .andExpect(content().string(containsString("구글이")))
+                .andExpect(content().string(not(containsString("google_abc123"))));
+    }
+
+    @Test
+    void openingAnInvalidLinkShowsTheInvalidPage() throws Exception {
+        openLink("no-such-token").andExpect(content().string(containsString(INVALID)));
+    }
+
+    @Test
+    void verifyingWithoutCsrfIsForbidden() throws Exception {
+        verificationService.sendVerification(alice.getId());
+
+        mockMvc.perform(post("/verify-email").param("token", lastToken())).andExpect(status().isForbidden());
+        assertThat(isVerified(alice)).isFalse();
     }
 
     // ---- 이메일 변경 ----
