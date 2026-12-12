@@ -1,6 +1,7 @@
 package com.areumz.devqueue.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
@@ -37,7 +38,8 @@ class DailyPopupTimezoneTest {
     void dayChangesAtKoreanMidnight() {
         Clock clock = Clock.fixed(Instant.parse("2026-11-14T15:30:00Z"), ZoneId.of("Asia/Seoul"));
         VocabularyService vocabularyService =
-                new VocabularyService(vocabularyRepository, articleRepository, userRepository, clock);
+                new VocabularyService(vocabularyRepository, articleRepository, userRepository, clock,
+                        mock(UserEventRecorder.class));
         User alice = new User("alice", "x", "앨리스", Role.BACKEND, null);
         alice.updatePopupDate(LocalDate.of(2026, 11, 14));
         userRepository.save(alice);
