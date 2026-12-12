@@ -1,0 +1,1 @@
+ALTER TABLE article ADD CONSTRAINT fk_article_user FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE;

@@ -6,11 +6,13 @@
 
 Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 Spring Security 폼 로그인 + BCrypt(세션에는 로그인 사용자 객체만 저장: 폼 로그인은 `LoginUser`, Google 로그인은 ID 토큰 클레임을 담은 `GoogleLoginUser`. Google 연결 대기(`PendingGoogleLink`)와 Google 토큰도 세션에만 둔다).
 
+DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `V*.sql`은 고치지 않고 새 번호를 추가한다. `ddl-auto=validate`.
+
 ## 명령어
 
 - 테스트: `./gradlew test` (**Docker가 켜져 있어야 한다.** Testcontainers가 MySQL 8 컨테이너를 띄운다)
 - CI와 같은 검사: `./gradlew checkstyleMain spotbugsMain test`
-- 실행: `./gradlew bootRun` (`src/main/resources/application-local.properties` 필요, `.example` 파일 참고) (app.mail.enabled와 app.base-url이 없으면 앱이 시작되지 않는다. 로컬은 false와 http://localhost:8080) (Google client id/secret도 없으면 시작되지 않는다. 로컬은 아무 값이나 가능)
+- 실행: `./gradlew bootRun` (`src/main/resources/application-local.properties` 필요, `.example` 파일 참고) (app.mail.enabled와 app.base-url이 없으면 앱이 시작되지 않는다. 로컬은 false와 http://localhost:8080) (Google client id/secret도 없으면 시작되지 않는다. 로컬은 아무 값이나 가능) (로컬 DB는 Flyway가 만든다. 구조가 낡았으면 DB를 지우고 다시 시작)
 - JDK는 설치하지 않아도 된다. Gradle이 Java 25를 `~/.gradle/jdks`에 받는다.
 
 ## 프로필
@@ -31,6 +33,7 @@ Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 
 ## 코드 규칙
 
 - Controller에 비즈니스 로직을 두지 않는다. Service에 둔다.
+- 사용자 행동(저장·열람·읽음·단어 변경)이 일어나는 서비스 메서드는 `UserEventRecorder`로 기록한다.
 - Repository는 `repository/` 인터페이스 + `repository/jpa/` 구현 구조를 유지한다.
 - 외부 API(LLM, 분류, 크롤링)는 인터페이스 뒤에 숨긴다.
 - Checkstyle(`config/checkstyle/checkstyle.xml`)과 SpotBugs가 CI에서 실패하면 머지할 수 없다.

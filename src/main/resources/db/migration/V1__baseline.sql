@@ -1,0 +1,46 @@
+CREATE TABLE `user` (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  username VARCHAR(255) DEFAULT NULL,
+  password VARCHAR(255) DEFAULT NULL,
+  nickname VARCHAR(255) DEFAULT NULL,
+  last_popup_date DATE DEFAULT NULL,
+  role ENUM('APP','BACKEND','DATA','ETC','FRONTEND','FULLSTACK','PUBLISHER','WEB') DEFAULT NULL,
+  role_detail VARCHAR(255) DEFAULT NULL,
+  email VARCHAR(255) DEFAULT NULL,
+  email_verified BIT(1) NOT NULL,
+  google_sub VARCHAR(255) DEFAULT NULL,
+  verified_email VARCHAR(255) DEFAULT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_user_username UNIQUE (username),
+  CONSTRAINT uk_user_google_sub UNIQUE (google_sub),
+  CONSTRAINT uk_user_verified_email UNIQUE (verified_email)
+);
+CREATE TABLE article (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  title VARCHAR(255) DEFAULT NULL,
+  url VARCHAR(255) DEFAULT NULL,
+  category ENUM('AI','DEV_DOC','ETC','JOB') DEFAULT NULL,
+  memo VARCHAR(255) DEFAULT NULL,
+  is_read BIT(1) DEFAULT NULL,
+  user_id BIGINT DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+CREATE TABLE vocabulary (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  word VARCHAR(255) DEFAULT NULL,
+  meaning VARCHAR(255) DEFAULT NULL,
+  memorized BIT(1) NOT NULL,
+  article_id BIGINT DEFAULT NULL,
+  PRIMARY KEY (id)
+);
+CREATE TABLE email_token (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  type ENUM('RESET_PASSWORD','VERIFY_EMAIL') NOT NULL,
+  token_hash VARCHAR(64) NOT NULL,
+  expires_at DATETIME(6) NOT NULL,
+  used_at DATETIME(6) DEFAULT NULL,
+  created_at DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_email_token_token_hash UNIQUE (token_hash)
+);

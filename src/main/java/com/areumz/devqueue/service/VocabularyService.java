@@ -2,6 +2,7 @@ package com.areumz.devqueue.service;
 
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.User;
+import com.areumz.devqueue.domain.UserEventType;
 import com.areumz.devqueue.domain.Vocabulary;
 import com.areumz.devqueue.exception.ResourceNotFoundException;
 import com.areumz.devqueue.repository.ArticleRepository;
@@ -22,21 +23,26 @@ public class VocabularyService {
     private final ArticleRepository articleRepository;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final UserEventRecorder eventRecorder;
 
     public VocabularyService(VocabularyRepository vocabularyRepository,
                              ArticleRepository articleRepository,
                              UserRepository userRepository,
-                             Clock clock) {
+                             Clock clock,
+                             UserEventRecorder eventRecorder) {
         this.vocabularyRepository = vocabularyRepository;
         this.articleRepository = articleRepository;
         this.userRepository = userRepository;
         this.clock = clock;
+        this.eventRecorder = eventRecorder;
     }
 
     @Transactional
     public Vocabulary addVocabulary(Long articleId, Long userId, String word, String meaning) {
         findMyArticle(articleId, userId);
-        return vocabularyRepository.save(new Vocabulary(word, meaning, articleId));
+        Vocabulary saved = vocabularyRepository.save(new Vocabulary(word, meaning, articleId));
+        eventRecorder.record(userId, articleId, UserEventType.WORD_ADDED);
+        return saved;
     }
 
     public List<Vocabulary> findByArticleId(Long articleId, Long userId) {
@@ -48,6 +54,8 @@ public class VocabularyService {
     public Long toggleMemorized(Long id, Long userId) {
         Vocabulary vocabulary = findMyVocabulary(id, userId);
         vocabulary.toggleMemorized();
+        eventRecorder.record(userId, vocabulary.getArticleId(), vocabulary.isMemorized()
+                ? UserEventType.WORD_MEMORIZED : UserEventType.WORD_UNMEMORIZED);
         return vocabulary.getArticleId();
     }
 
@@ -55,6 +63,7 @@ public class VocabularyService {
     public Long deleteVocabulary(Long id, Long userId) {
         Vocabulary vocabulary = findMyVocabulary(id, userId);
         vocabularyRepository.deleteById(id);
+        eventRecorder.record(userId, vocabulary.getArticleId(), UserEventType.WORD_DELETED);
         return vocabulary.getArticleId();
     }
 
@@ -63,8 +72,11 @@ public class VocabularyService {
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        List<Vocabulary> mine = ids.stream().map(id -> findMyVocabulary(id, userId)).toList();
-        mine.forEach(Vocabulary::markMemorized);
+        List<Vocabulary> mine = ids.stream().distinct().map(id -> findMyVocabulary(id, userId)).toList();
+        mine.stream().filter(v -> !v.isMemorized()).forEach(v -> {
+            v.markMemorized();
+            eventRecorder.record(userId, v.getArticleId(), UserEventType.WORD_MEMORIZED);
+        });
     }
 
     private Article findMyArticle(Long articleId, Long userId) {
