@@ -44,4 +44,20 @@ class MemoryEmailTokenRepositoryTest {
 
         assertThat(repository.countCreatedSince(1L, EmailTokenType.VERIFY_EMAIL, now.minusHours(1))).isEqualTo(1);
     }
+
+    @Test
+    void markUsedIfOpenWorksOnlyOnce() {
+        repository.save(token(1L, EmailTokenType.VERIFY_EMAIL, "h1", now));
+
+        assertThat(repository.markUsedIfOpen("h1", EmailTokenType.VERIFY_EMAIL, now)).isEqualTo(1);
+        assertThat(repository.markUsedIfOpen("h1", EmailTokenType.VERIFY_EMAIL, now)).isEqualTo(0);
+    }
+
+    @Test
+    void markUsedIfOpenRejectsExpiredAndOtherType() {
+        repository.save(token(1L, EmailTokenType.VERIFY_EMAIL, "h1", now));
+
+        assertThat(repository.markUsedIfOpen("h1", EmailTokenType.VERIFY_EMAIL, now.plusHours(1))).isEqualTo(0);
+        assertThat(repository.markUsedIfOpen("h1", EmailTokenType.RESET_PASSWORD, now)).isEqualTo(0);
+    }
 }

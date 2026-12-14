@@ -1,11 +1,13 @@
 package com.areumz.devqueue.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.areumz.devqueue.domain.EmailToken;
 import com.areumz.devqueue.domain.EmailTokenType;
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
+import com.areumz.devqueue.exception.InvalidTokenException;
 import com.areumz.devqueue.repository.EmailTokenRepository;
 import com.areumz.devqueue.repository.UserRepository;
 import com.areumz.devqueue.repository.jpa.SpringDataJpaEmailTokenRepository;
@@ -181,5 +183,28 @@ class TokenServiceTest {
                 assertThat(lifetime).isEqualTo(Duration.ofMinutes(30));
             }
         }
+    }
+
+    @Test
+    void consumingTheSameTokenTwiceFailsTheSecondTime() {
+        String raw = tokenService.issue(user, EmailTokenType.VERIFY_EMAIL).orElseThrow();
+        EmailToken token = tokenService.findValid(raw, EmailTokenType.VERIFY_EMAIL).orElseThrow();
+        tokenService.consume(token);
+        assertThatThrownBy(() -> tokenService.consume(token)).isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void expiredTokenCannotBeConsumed() {
+        EmailToken expired = tokenRepository.save(new EmailToken(user, EmailTokenType.RESET_PASSWORD,
+                TokenService.hash("old"), now().minusMinutes(1), now().minusMinutes(31)));
+        assertThatThrownBy(() -> tokenService.consume(expired)).isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    void consumingOneTokenLeavesTheOtherTypeValid() {
+        String verify = tokenService.issue(user, EmailTokenType.VERIFY_EMAIL).orElseThrow();
+        String reset = tokenService.issue(user, EmailTokenType.RESET_PASSWORD).orElseThrow();
+        tokenService.consume(tokenService.findValid(verify, EmailTokenType.VERIFY_EMAIL).orElseThrow());
+        assertThat(tokenService.findValid(reset, EmailTokenType.RESET_PASSWORD)).isPresent();
     }
 }

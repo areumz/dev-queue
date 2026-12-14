@@ -73,6 +73,9 @@ public class PasswordResetService {
     public void resetPassword(String rawToken, String newPassword) {
         EmailToken token = tokenService.findValid(rawToken, EmailTokenType.RESET_PASSWORD)
                 .orElseThrow(InvalidTokenException::new);
+        // 소비가 먼저: UPDATE가 영속성 컨텍스트를 비우므로 사용자는 그 뒤에 읽음
+        // 이후 단계가 실패하면 롤백으로 토큰도 쓰지 않은 상태로 돌아옴
+        tokenService.consume(token);
         User user = userRepository.findById(token.getUserId()).filter(User::hasPassword)
                 .orElseThrow(InvalidTokenException::new);
         user.changePassword(passwordEncoder.encode(newPassword));

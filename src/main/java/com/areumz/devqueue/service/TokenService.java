@@ -2,6 +2,7 @@ package com.areumz.devqueue.service;
 
 import com.areumz.devqueue.domain.EmailToken;
 import com.areumz.devqueue.domain.EmailTokenType;
+import com.areumz.devqueue.exception.InvalidTokenException;
 import com.areumz.devqueue.repository.EmailTokenRepository;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -72,10 +73,12 @@ public class TokenService {
                 .filter(token -> token.isUsable(now));
     }
 
+    /** 조건부 UPDATE 한 번으로 소비. 이미 썼거나 만료됐거나 동시에 진 쪽은 InvalidTokenException. */
     @Transactional
     public void consume(EmailToken token) {
-        token.markUsed(LocalDateTime.now(clock));
-        tokenRepository.save(token);
+        if (tokenRepository.markUsedIfOpen(token.getTokenHash(), token.getType(), LocalDateTime.now(clock)) != 1) {
+            throw new InvalidTokenException();
+        }
     }
 
     /** 그 사용자의 안 쓴 토큰 중 해당 종류만 무효로 만듦. */

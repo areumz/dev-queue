@@ -50,6 +50,17 @@ public class MemoryEmailTokenRepository implements EmailTokenRepository {
     }
 
     @Override
+    public synchronized int markUsedIfOpen(String tokenHash, EmailTokenType type, LocalDateTime now) {
+        return findByTokenHashAndType(tokenHash, type)
+                .filter(token -> token.isUsable(now))
+                .map(token -> {
+                    token.markUsed(now);
+                    return 1;
+                })
+                .orElse(0);
+    }
+
+    @Override
     public void deleteByUserId(Long userId) {
         tokens.values().removeIf(token -> token.getUserId().equals(userId));
     }
