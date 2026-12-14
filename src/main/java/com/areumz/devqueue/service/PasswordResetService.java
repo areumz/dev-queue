@@ -1,5 +1,6 @@
 package com.areumz.devqueue.service;
 
+import com.areumz.devqueue.auth.LoginAttemptService;
 import com.areumz.devqueue.domain.EmailToken;
 import com.areumz.devqueue.domain.EmailTokenType;
 import com.areumz.devqueue.domain.User;
@@ -27,14 +28,17 @@ public class PasswordResetService {
     private final MailSender mailSender;
     private final MailLinks mailLinks;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptService attempts;
 
     public PasswordResetService(UserRepository userRepository, TokenService tokenService,
-                                MailSender mailSender, MailLinks mailLinks, PasswordEncoder passwordEncoder) {
+                                MailSender mailSender, MailLinks mailLinks, PasswordEncoder passwordEncoder,
+                                LoginAttemptService attempts) {
         this.userRepository = userRepository;
         this.tokenService = tokenService;
         this.mailSender = mailSender;
         this.mailLinks = mailLinks;
         this.passwordEncoder = passwordEncoder;
+        this.attempts = attempts;
     }
 
     /**
@@ -73,10 +77,15 @@ public class PasswordResetService {
     public void resetPassword(String rawToken, String newPassword) {
         EmailToken token = tokenService.findValid(rawToken, EmailTokenType.RESET_PASSWORD)
                 .orElseThrow(InvalidTokenException::new);
+        // 소비가 먼저: UPDATE가 영속성 컨텍스트를 비우므로 사용자는 그 뒤에 읽음
+        // 이후 단계가 실패하면 롤백으로 토큰도 쓰지 않은 상태로 돌아옴
+        tokenService.consume(token);
         User user = userRepository.findById(token.getUserId()).filter(User::hasPassword)
                 .orElseThrow(InvalidTokenException::new);
         user.changePassword(passwordEncoder.encode(newPassword));
         tokenService.invalidateAllOpen(user.getId());
+        // 비밀번호 리셋 후 모든 시도를 초기화
+        attempts.clear(user.getUsername());
     }
 
     private String googleBody() {

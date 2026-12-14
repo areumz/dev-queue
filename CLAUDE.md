@@ -28,6 +28,8 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 - 로그인한 사용자는 `TestAuth.loginAs(user)`로 흉내 낸다(`.with(...)`).
 - POST 요청에는 `.with(csrf())`를 붙인다.
 - 남의 리소스 접근 테스트는 404를 기대한다.
+- 로그인 잠금 카운터(`LoginAttemptService`)는 컨텍스트 안에 남으므로 폼 로그인을 반복 실패시키는 테스트는 고유한 사용자명을 쓴다.
+- 동시 요청 테스트는 `@Transactional` 없이 실제로 커밋한다. DB에 쓴 데이터는 `@AfterEach`에서 지운다.
 - 예시: `src/test/java/com/areumz/devqueue/controller/ArticleControllerTest.java`
 
 ## 코드 규칙

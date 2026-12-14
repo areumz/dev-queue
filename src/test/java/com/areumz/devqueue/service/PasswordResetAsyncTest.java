@@ -3,6 +3,7 @@ package com.areumz.devqueue.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.areumz.devqueue.config.AsyncConfig;
+import com.areumz.devqueue.auth.LoginAttemptService;
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.mail.MailLinks;
@@ -63,6 +64,7 @@ class PasswordResetAsyncTest {
                 .withBean(EmailTokenRepository.class, MemoryEmailTokenRepository::new)
                 .withBean(Clock.class, Clock::systemDefaultZone)
                 .withBean(TokenService.class)
+                .withBean(LoginAttemptService.class)
                 .withBean(MailSender.class, () -> mail)
                 .withBean(MailLinks.class, () -> new MailLinks("https://devqueue.test"))
                 .withBean(PasswordEncoder.class, BCryptPasswordEncoder::new)

@@ -69,14 +69,15 @@ public class VocabularyService {
 
     @Transactional
     public void memorize(List<Long> ids, Long userId) {
-        if (ids == null || ids.isEmpty()) {
-            return;
-        }
-        List<Vocabulary> mine = ids.stream().distinct().map(id -> findMyVocabulary(id, userId)).toList();
+        List<Long> safeIds = ids == null ? List.of() : ids;
+        List<Vocabulary> mine = safeIds.stream().distinct().map(id -> findMyVocabulary(id, userId)).toList();
         mine.stream().filter(v -> !v.isMemorized()).forEach(v -> {
             v.markMemorized();
             eventRecorder.record(userId, v.getArticleId(), UserEventType.WORD_MEMORIZED);
         });
+        // 팝업 소진은 확인 버튼 이후에만
+        userRepository.findById(userId).orElseThrow(ResourceNotFoundException::new)
+                .updatePopupDate(LocalDate.now(clock));
     }
 
     private Article findMyArticle(Long articleId, Long userId) {
@@ -102,17 +103,12 @@ public class VocabularyService {
         return new ArrayList<>(unmemorized.subList(0, count));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Vocabulary> takeTodayPopupWords(Long userId) {
-        LocalDate today = LocalDate.now(clock);
         User user = userRepository.findById(userId).orElseThrow(ResourceNotFoundException::new);
-        if (today.equals(user.getLastPopupDate())) {
+        if (LocalDate.now(clock).equals(user.getLastPopupDate())) {
             return List.of();
         }
-        List<Vocabulary> words = getRandomUnmemorized(userId);
-        if (!words.isEmpty()) {
-            user.updatePopupDate(today);
-        }
-        return words;
+        return getRandomUnmemorized(userId);
     }
 }

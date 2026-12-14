@@ -2,6 +2,8 @@ package com.areumz.devqueue.config;
 
 import com.areumz.devqueue.auth.GoogleLoginFailureHandler;
 import com.areumz.devqueue.auth.GoogleOidcUserService;
+import com.areumz.devqueue.auth.LoginAttemptService;
+import com.areumz.devqueue.auth.LoginLockFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -9,6 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
@@ -19,7 +22,8 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, GoogleOidcUserService googleUsers,
-                                            GoogleLoginFailureHandler googleFailure) throws Exception {
+                                            GoogleLoginFailureHandler googleFailure,
+                                            LoginAttemptService attempts) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/signup", "/forgot-password", "/reset-password", "/verify-email",
@@ -38,7 +42,9 @@ public class SecurityConfig {
                 .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleUsers))
                 .defaultSuccessUrl("/articles", true)
                 .failureHandler(googleFailure))
-            .logout(logout -> logout.logoutSuccessUrl("/login"));
+            .logout(logout -> logout.logoutSuccessUrl("/login"))
+            // 빈으로 만들면 서블릿 컨테이너에도 따로 등록되어 CSRF 검사 앞에서 실행된다. 체인 안에서만 new로 만든다.
+            .addFilterBefore(new LoginLockFilter(attempts), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

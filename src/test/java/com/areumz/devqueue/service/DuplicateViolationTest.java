@@ -3,8 +3,6 @@ package com.areumz.devqueue.service;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.areumz.devqueue.domain.EmailToken;
@@ -42,7 +40,7 @@ class DuplicateViolationTest {
     }
 
     @Test
-    void verificationRaceBecomesDuplicateEmailAndKeepsTheToken() {
+    void verificationRaceBecomesDuplicateEmail() {
         User user = new User("alice", "x", "앨리스", Role.BACKEND, null, "a@x.com");
         LocalDateTime now = LocalDateTime.now();
         EmailToken token = new EmailToken(1L, EmailTokenType.VERIFY_EMAIL, "hash", now.plusHours(1), now);
@@ -54,6 +52,5 @@ class DuplicateViolationTest {
                 userRepository, tokenService, mock(MailSender.class), mock(MailLinks.class));
 
         assertThatThrownBy(() -> service.verify("raw")).isInstanceOf(DuplicateEmailException.class);
-        verify(tokenService, never()).consume(any());
     }
 }

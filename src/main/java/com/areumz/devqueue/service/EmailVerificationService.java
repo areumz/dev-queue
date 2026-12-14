@@ -68,6 +68,9 @@ public class EmailVerificationService {
     public void verify(String rawToken) {
         EmailToken token = tokenService.findValid(rawToken, EmailTokenType.VERIFY_EMAIL)
                 .orElseThrow(InvalidTokenException::new);
+        // 소비가 먼저: UPDATE가 영속성 컨텍스트를 비우므로 사용자는 그 뒤에 읽음
+        // 이후 단계가 실패하면 롤백으로 토큰도 쓰지 않은 상태로 돌아옴
+        tokenService.consume(token);
         User user = userRepository.findById(token.getUserId()).orElseThrow(InvalidTokenException::new);
         String email = user.getEmail();
         if (email == null) {
@@ -84,7 +87,6 @@ public class EmailVerificationService {
         } catch (DataIntegrityViolationException e) {
             throw new DuplicateEmailException();   // 같은 이메일 인증이 동시에 들어온 경우
         }
-        tokenService.consume(token);
     }
 
     /** 확인 화면에 보여줄 계정 이름. 상태를 바꾸지 않음. */

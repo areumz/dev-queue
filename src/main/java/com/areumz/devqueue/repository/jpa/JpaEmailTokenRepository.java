@@ -39,6 +39,11 @@ public class JpaEmailTokenRepository implements EmailTokenRepository {
     }
 
     @Override
+    public int markUsedIfOpen(String tokenHash, EmailTokenType type, LocalDateTime now) {
+        return springDataJpaEmailTokenRepository.markUsedIfOpen(tokenHash, type, now);
+    }
+
+    @Override
     public void deleteByUserId(Long userId) {
         springDataJpaEmailTokenRepository.deleteByUserId(userId);
     }

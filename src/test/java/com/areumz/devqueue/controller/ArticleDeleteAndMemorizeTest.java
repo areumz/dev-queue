@@ -3,6 +3,7 @@ package com.areumz.devqueue.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.areumz.devqueue.domain.Article;
@@ -101,6 +102,14 @@ class ArticleDeleteAndMemorizeTest {
                 .with(TestAuth.loginAs(alice)).with(csrf()));
 
         assertThat(vocabularyRepository.findById(v.getId()).orElseThrow().isMemorized()).isTrue();
+    }
+
+    @Test
+    void memorizeWithNoIdsStillSucceeds() throws Exception {
+        User alice = userRepository.save(new User("alice", "x", "앨리스", Role.BACKEND, null));
+
+        mockMvc.perform(post("/vocabularies/memorize").with(TestAuth.loginAs(alice)).with(csrf()))
+                .andExpect(redirectedUrl("/articles"));
     }
 
     private Article saveArticle(User owner, String title) {
