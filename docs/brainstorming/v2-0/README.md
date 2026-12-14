@@ -9,9 +9,9 @@ v2 기능(API 분리, 확장 프로그램, 추천)을 올리기 전에 바닥을
 | b | [버그·보안 수정 + 최소 Spring Security](b-security-fixes-brainstorming.md) | 브리프 1장 수정. IDOR 재현 테스트가 첫 작업 | 완료 (PR #16, #17) |
 | c-1 | [마이페이지](c1-mypage-brainstorming.md) | 정보 수정, 비밀번호 변경, 탈퇴, 이메일 칸 추가. 닉네임을 바꾸면 세션의 `LoginUser`도 같이 갱신 | 완료 (PR #18) |
 | c-2 | [비밀번호 찾기·이메일 인증](c2-password-reset-brainstorming.md) | 메일 발송, 만료되는 1회용 토큰, 이메일 소유 확인. 인증된 이메일만 유일 | 완료 (PR #19) |
-| c-3 | [Google 로그인](c3-google-login-brainstorming.md) | OAuth2 Client(Google만, 학습 목적). 계정 연결, 비밀번호 없는 계정, 유니크 제약 | 구현 완료, PR 리뷰 대기 |
-| d-1 | [DB 변경 관리·행동 기록](d1-event-log-flyway-brainstorming.md) | Flyway 도입(c-3 SQL이 첫 기록), `ddl-auto=validate`, FK + `ON DELETE CASCADE`, `user_event` 11종 기록 | 구현 완료, PR 리뷰 대기. [계획](../../plans/v2-0/d1-event-log-flyway.md) |
-| d-2 | (설계 전) | 토큰 원자적 소비, 팝업 소진 정책(UI 개편 전에 결정), 비밀번호 로그인 시도 제한 | 대기 |
+| c-3 | [Google 로그인](c3-google-login-brainstorming.md) | OAuth2 Client(Google만, 학습 목적). 계정 연결, 비밀번호 없는 계정, 유니크 제약 | 완료 (PR #20) |
+| d-1 | [DB 변경 관리·행동 기록](d1-event-log-flyway-brainstorming.md) | Flyway 도입(c-3 SQL이 첫 기록), `ddl-auto=validate`, FK + `ON DELETE CASCADE`, `user_event` 11종 기록 | 완료 (PR #21). [계획](../../plans/v2-0/d1-event-log-flyway.md) |
+| d-2 | [토큰·팝업·로그인 제한](d2-token-popup-login-limit-brainstorming.md) | 토큰 원자적 소비, 팝업은 확인 버튼에서 소진, 비밀번호 로그인 5회 실패 시 10분 잠금 | 구현 완료, PR 리뷰 대기. [계획](../../plans/v2-0/d2-token-popup-login-limit.md) |
 
 나중에 볼 항목은 [v2 백로그](../../v2/backlog.md)에 모은다.
 
