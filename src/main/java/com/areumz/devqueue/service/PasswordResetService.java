@@ -1,5 +1,6 @@
 package com.areumz.devqueue.service;
 
+import com.areumz.devqueue.auth.LoginAttemptService;
 import com.areumz.devqueue.domain.EmailToken;
 import com.areumz.devqueue.domain.EmailTokenType;
 import com.areumz.devqueue.domain.User;
@@ -27,14 +28,17 @@ public class PasswordResetService {
     private final MailSender mailSender;
     private final MailLinks mailLinks;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptService attempts;
 
     public PasswordResetService(UserRepository userRepository, TokenService tokenService,
-                                MailSender mailSender, MailLinks mailLinks, PasswordEncoder passwordEncoder) {
+                                MailSender mailSender, MailLinks mailLinks, PasswordEncoder passwordEncoder,
+                                LoginAttemptService attempts) {
         this.userRepository = userRepository;
         this.tokenService = tokenService;
         this.mailSender = mailSender;
         this.mailLinks = mailLinks;
         this.passwordEncoder = passwordEncoder;
+        this.attempts = attempts;
     }
 
     /**
@@ -80,6 +84,8 @@ public class PasswordResetService {
                 .orElseThrow(InvalidTokenException::new);
         user.changePassword(passwordEncoder.encode(newPassword));
         tokenService.invalidateAllOpen(user.getId());
+        // 비밀번호 리셋 후 모든 시도를 초기화
+        attempts.clear(user.getUsername());
     }
 
     private String googleBody() {
