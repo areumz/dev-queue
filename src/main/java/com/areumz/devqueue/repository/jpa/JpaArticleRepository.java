@@ -6,6 +6,7 @@ import com.areumz.devqueue.repository.ArticleRepository;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,8 +26,23 @@ public class JpaArticleRepository implements ArticleRepository {
     }
 
     @Override
+    public Article saveAndFlush(Article article) {
+        return springDataJpaArticleRepository.saveAndFlush(article);
+    }
+
+    @Override
+    public Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey) {
+        return springDataJpaArticleRepository.findByUserIdAndUrlKey(userId, urlKey);
+    }
+
+    @Override
     public Optional<Article> findById(Long id) {
         return springDataJpaArticleRepository.findById(id);
+    }
+
+    @Override
+    public List<Article> findAllById(Collection<Long> ids) {
+        return springDataJpaArticleRepository.findAllById(ids);
     }
 
     @Override

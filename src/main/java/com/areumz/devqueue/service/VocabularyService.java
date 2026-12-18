@@ -16,9 +16,15 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class VocabularyService {
+    public record PopupWord(Vocabulary vocabulary, Article article) {
+    }
+
     private final VocabularyRepository vocabularyRepository;
     private final ArticleRepository articleRepository;
     private final UserRepository userRepository;
@@ -101,6 +107,22 @@ public class VocabularyService {
         Collections.shuffle(unmemorized);
         int count = Math.min(3, unmemorized.size());
         return new ArrayList<>(unmemorized.subList(0, count));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PopupWord> todayPopup(Long userId) {
+        List<Vocabulary> words = takeTodayPopupWords(userId);
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Article> articles = articleRepository
+                .findAllById(words.stream().map(Vocabulary::getArticleId).distinct().toList())
+                .stream().collect(Collectors.toMap(Article::getId, Function.identity()));
+        // 단어 조회 후 관련 글이 삭제되었을 수 있으므로, 조회된 글이 존재하는 단어만 반환
+        return words.stream()
+                .filter(word -> articles.containsKey(word.getArticleId()))
+                .map(word -> new PopupWord(word, articles.get(word.getArticleId())))
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -7,6 +7,12 @@
     <property name="charset" value="UTF-8"/>
     <property name="severity" value="warning"/>
 
+    <!-- Flyway Java 마이그레이션은 클래스 이름이 V7__Name 형식이어야 해서 TypeName만 끈다 -->
+    <module name="SuppressionSingleFilter">
+        <property name="files" value="[\\/]db[\\/]migration[\\/]V\d+__.*\.java$"/>
+        <property name="checks" value="TypeName"/>
+    </module>
+
     <module name="TreeWalker">
         <!-- 네이밍 규칙 -->
         <module name="TypeName"/>

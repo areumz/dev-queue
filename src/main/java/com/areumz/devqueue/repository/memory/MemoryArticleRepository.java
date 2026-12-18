@@ -7,7 +7,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,8 +29,29 @@ public class MemoryArticleRepository implements ArticleRepository {
     }
 
     @Override
+    public Article saveAndFlush(Article article) {
+        if (article.getId() == null) {
+            return save(article);
+        }
+        articles.put(article.getId(), article);
+        return article;
+    }
+
+    @Override
+    public Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey) {
+        return findByUserId(userId).stream()
+                .filter(article -> urlKey.equals(article.getUrlKey()))
+                .findFirst();
+    }
+
+    @Override
     public Optional<Article> findById(Long id) {
         return Optional.ofNullable(articles.get(id));
+    }
+
+    @Override
+    public List<Article> findAllById(Collection<Long> ids) {
+        return ids.stream().distinct().map(articles::get).filter(Objects::nonNull).toList();
     }
 
     @Override

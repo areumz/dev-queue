@@ -1,9 +1,11 @@
 package com.areumz.devqueue.domain;
 
+import com.areumz.devqueue.url.UrlNormalizer;
 import jakarta.persistence.*;
 import jakarta.persistence.Column;
 
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_article_user_url_key", columnNames = {"user_id", "url_key"}))
 public class Article {
 
     @Id
@@ -11,6 +13,9 @@ public class Article {
     private Long id;
     private String title;
     private String url;
+
+    @Column(name = "url_key", nullable = false, length = 512)
+    private String urlKey;
 
     @Enumerated(EnumType.STRING)
     private Category category;
@@ -26,6 +31,7 @@ public class Article {
     public Article(String title, String url, Category category, String memo) {
         this.title = title;
         this.url = url;
+        this.urlKey = UrlNormalizer.normalize(url);
         this.category = category;
         this.memo = memo;
     }
@@ -40,6 +46,10 @@ public class Article {
 
     public String getUrl() {
         return url;
+    }
+
+    public String getUrlKey() {
+        return urlKey;
     }
 
     public Category getCategory() {
@@ -78,6 +88,7 @@ public class Article {
         this.title = title;
     }
     public void changeUrl(String url) {
+        this.urlKey = UrlNormalizer.normalize(url);
         this.url = url;
     }
 

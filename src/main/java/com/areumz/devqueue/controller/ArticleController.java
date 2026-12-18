@@ -4,6 +4,7 @@ import com.areumz.devqueue.auth.LoginUser;
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
 import com.areumz.devqueue.domain.Vocabulary;
+import com.areumz.devqueue.exception.DuplicateArticleException;
 import com.areumz.devqueue.exception.InvalidUrlException;
 import com.areumz.devqueue.service.ArticleService;
 import com.areumz.devqueue.service.VocabularyService;
@@ -54,7 +55,7 @@ public class ArticleController {
                          Model model, @AuthenticationPrincipal LoginUser loginUser) {
         try {
             articleService.create(loginUser.getId(), title, url, category, memo);
-        } catch (InvalidUrlException e) {
+        } catch (InvalidUrlException | DuplicateArticleException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("title", title);
             model.addAttribute("url", url);
@@ -86,7 +87,7 @@ public class ArticleController {
                        Model model, @AuthenticationPrincipal LoginUser loginUser) {
         try {
             articleService.updateArticle(id, loginUser.getId(), title, url, category);
-        } catch (InvalidUrlException e) {
+        } catch (InvalidUrlException | DuplicateArticleException e) {
             // article is the stored one (for the id); entered values override it in the form
             model.addAttribute("article", articleService.findMyArticle(id, loginUser.getId()));
             model.addAttribute("error", e.getMessage());

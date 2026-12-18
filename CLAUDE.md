@@ -30,6 +30,7 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 - 남의 리소스 접근 테스트는 404를 기대한다.
 - 로그인 잠금 카운터(`LoginAttemptService`)는 컨텍스트 안에 남으므로 폼 로그인을 반복 실패시키는 테스트는 고유한 사용자명을 쓴다.
 - 동시 요청 테스트는 `@Transactional` 없이 실제로 커밋한다. DB에 쓴 데이터는 `@AfterEach`에서 지운다.
+- `/api` 테스트는 `@IntegrationTest @Transactional`, `loginAs`, 쓰기에 `.with(csrf())`. 응답에 `userId`가 없음을 확인한다.
 - 예시: `src/test/java/com/areumz/devqueue/controller/ArticleControllerTest.java`
 
 ## 코드 규칙
@@ -40,11 +41,13 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 - 외부 API(LLM, 분류, 크롤링)는 인터페이스 뒤에 숨긴다.
 - Checkstyle(`config/checkstyle/checkstyle.xml`)과 SpotBugs가 CI에서 실패하면 머지할 수 없다.
 - SpotBugs 경고를 제외할 때는 `config/spotbugs/exclude.xml`에 이유를 주석으로 단다.
+- URL 정규화 규칙은 `UrlNormalizer`가 정의한다(설계 `v2-1/a1` 3장). `url_key`는 `Article`이 `url`에서 계산하며 직접 쓰지 않는다.
 
 ## 보안 규칙
 
 - 모든 리소스 접근(조회·수정·삭제)에서 로그인 사용자의 소유권을 검증한다.
 - 사용자가 입력한 URL은 http/https만 허용한다.
+- `/api`는 로그인 안 됨 401·CSRF 실패 403·남의 리소스 404를 JSON으로 돌려준다. 쓰기 요청의 CSRF 토큰은 `GET /api/csrf`로 받는다.
 
 ## 워크플로
 
