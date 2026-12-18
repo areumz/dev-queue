@@ -3,16 +3,20 @@ package com.areumz.devqueue.service;
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
 import com.areumz.devqueue.domain.UserEventType;
+import com.areumz.devqueue.exception.DuplicateArticleException;
 import com.areumz.devqueue.exception.InvalidUrlException;
 import com.areumz.devqueue.exception.ResourceNotFoundException;
 import com.areumz.devqueue.repository.ArticleRepository;
 import com.areumz.devqueue.repository.VocabularyRepository;
+import com.areumz.devqueue.url.UrlNormalizer;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ArticleService {
@@ -38,7 +42,10 @@ public class ArticleService {
         String stripped = requireHttpUrl(url);
         Article article = new Article(title, stripped, category, memo);
         article.setUserId(userId);
-        Article saved = articleRepository.save(article);
+        articleRepository.findByUserIdAndUrlKey(userId, article.getUrlKey()).ifPresent(existing -> {
+            throw new DuplicateArticleException(existing.getId());
+        });
+        Article saved = saveAndFlush(article);
         eventRecorder.record(userId, saved.getId(), UserEventType.ARTICLE_SAVED);
         return saved;
     }
@@ -74,9 +81,16 @@ public class ArticleService {
     public void updateArticle(Long id, Long userId, String title, String url, Category category) {
         Article article = findMyArticle(id, userId);
         String stripped = requireHttpUrl(url);
+        // 바꾼 뒤에 조회하면 auto flush가 먼저 제약에 걸린다
+        articleRepository.findByUserIdAndUrlKey(userId, UrlNormalizer.normalize(stripped))
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateArticleException(existing.getId());
+                });
         article.changeTitle(title);
         article.changeUrl(stripped);
         article.changeCategory(category);
+        saveAndFlush(article);
         eventRecorder.record(userId, id, UserEventType.ARTICLE_EDITED);
     }
 
@@ -86,6 +100,24 @@ public class ArticleService {
         vocabularyRepository.deleteByArticleId(articleId);
         articleRepository.deleteById(articleId);
         eventRecorder.record(userId, articleId, UserEventType.ARTICLE_DELETED);
+    }
+
+    public Optional<Article> findMyByUrl(Long userId, String url) {
+        return articleRepository.findByUserIdAndUrlKey(userId, UrlNormalizer.normalize(requireHttpUrl(url)));
+    }
+
+    // 조회를 통과한 동시 요청은 DB 제약이 막는다. 다른 제약 위반은 가리지 않는다
+    private Article saveAndFlush(Article article) {
+        try {
+            return articleRepository.saveAndFlush(article);
+        } catch (DataIntegrityViolationException e) {
+            for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+                if (cause.getMessage() != null && cause.getMessage().contains("uk_article_user_url_key")) {
+                    throw new DuplicateArticleException(null);
+                }
+            }
+            throw e;
+        }
     }
 
     private static String requireHttpUrl(String rawUrl) {

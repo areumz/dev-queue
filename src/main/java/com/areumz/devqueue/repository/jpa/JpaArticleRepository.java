@@ -25,6 +25,16 @@ public class JpaArticleRepository implements ArticleRepository {
     }
 
     @Override
+    public Article saveAndFlush(Article article) {
+        return springDataJpaArticleRepository.saveAndFlush(article);
+    }
+
+    @Override
+    public Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey) {
+        return springDataJpaArticleRepository.findByUserIdAndUrlKey(userId, urlKey);
+    }
+
+    @Override
     public Optional<Article> findById(Long id) {
         return springDataJpaArticleRepository.findById(id);
     }

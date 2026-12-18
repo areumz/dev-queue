@@ -27,6 +27,22 @@ public class MemoryArticleRepository implements ArticleRepository {
     }
 
     @Override
+    public Article saveAndFlush(Article article) {
+        if (article.getId() == null) {
+            return save(article);
+        }
+        articles.put(article.getId(), article);
+        return article;
+    }
+
+    @Override
+    public Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey) {
+        return findByUserId(userId).stream()
+                .filter(article -> urlKey.equals(article.getUrlKey()))
+                .findFirst();
+    }
+
+    @Override
     public Optional<Article> findById(Long id) {
         return Optional.ofNullable(articles.get(id));
     }

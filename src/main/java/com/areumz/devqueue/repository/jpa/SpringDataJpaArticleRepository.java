@@ -8,11 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface SpringDataJpaArticleRepository extends JpaRepository<Article, Long> {
     List<Article> findByUserId(Long userId);
 
     List<Article> findByUserIdAndCategory(Long userId, Category category);
+
+    Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Article a where a.userId = :userId")

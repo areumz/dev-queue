@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface ArticleRepository {
     Article save(Article article);
+    Article saveAndFlush(Article article);
+    Optional<Article> findByUserIdAndUrlKey(Long userId, String urlKey);
     Optional<Article> findById(Long id);
     List<Article> findAll();
     List<Article> findByUserId(Long userId);
