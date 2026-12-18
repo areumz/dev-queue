@@ -21,7 +21,7 @@ public class MemoryArticleRepositoryTest {
 
     @Test
     public void save() {
-        Article article = new Article("제목", "url", Category.DEV_DOC, "memo");
+        Article article = new Article("제목", "https://example.com/1", Category.DEV_DOC, "memo");
         Article saved = repository.save(article);
 
         Article result = repository.findById(saved.getId()).get();
@@ -30,7 +30,7 @@ public class MemoryArticleRepositoryTest {
 
     @Test
     public void findById() {
-        Article article = new Article("제목", "url", Category.DEV_DOC, "memo");
+        Article article = new Article("제목", "https://example.com/1", Category.DEV_DOC, "memo");
         Article saved = repository.save(article);
 
         Article result = repository.findById(saved.getId()).get();
@@ -39,10 +39,10 @@ public class MemoryArticleRepositoryTest {
 
     @Test
     public void findAll() {
-        Article article1 = new Article("제목1", "url1", Category.DEV_DOC, "memo1");
+        Article article1 = new Article("제목1", "https://example.com/1", Category.DEV_DOC, "memo1");
         repository.save(article1);
 
-        Article article2 = new Article("제목2", "url2", Category.DEV_DOC, "memo2");
+        Article article2 = new Article("제목2", "https://example.com/2", Category.DEV_DOC, "memo2");
         repository.save(article2);
 
         List<Article> result = repository.findAll();
@@ -51,7 +51,7 @@ public class MemoryArticleRepositoryTest {
 
     @Test
     public void deleteById() {
-        Article article = new Article("제목1", "url1", Category.DEV_DOC, "memo1");
+        Article article = new Article("제목1", "https://example.com/1", Category.DEV_DOC, "memo1");
         repository.save(article);
 
         repository.deleteById(article.getId());

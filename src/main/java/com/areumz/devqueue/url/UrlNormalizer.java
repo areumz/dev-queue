@@ -3,11 +3,17 @@ package com.areumz.devqueue.url;
 import com.areumz.devqueue.exception.InvalidUrlException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** URL을 중복 판별용 키로 바꾼다. */
 public final class UrlNormalizer {
@@ -15,6 +21,8 @@ public final class UrlNormalizer {
 
     private static final Set<String> TRACKING_PARAMS = Set.of("fbclid", "gclid", "ref", "si");
     private static final String TRACKING_PREFIX = "utm_";
+    // ASCII escape 하나, 또는 이어진 비ASCII escape들
+    private static final Pattern ESCAPE_RUN = Pattern.compile("%[0-7]\\p{XDigit}|(?:%[89A-Fa-f]\\p{XDigit})+");
     private static final int HTTP_PORT = 80;
     private static final int HTTPS_PORT = 443;
 
@@ -33,11 +41,14 @@ public final class UrlNormalizer {
         if (host.startsWith("www.")) {
             host = host.substring("www.".length());
         }
+        if (host.isEmpty()) {
+            throw new InvalidUrlException();
+        }
         // 디코딩하면 %26, %2F 등이 구분자로 변하므로 raw 값을 쓴다
-        String path = uri.getRawPath();
+        String path = canonicalEscapes(uri.getRawPath());
         List<String> params = new ArrayList<>();
         if (uri.getRawQuery() != null) {
-            for (String param : uri.getRawQuery().split("&")) {
+            for (String param : canonicalEscapes(uri.getRawQuery()).split("&")) {
                 if (!param.isEmpty() && !isTracking(name(param))) {
                     params.add(param);
                 }
@@ -84,6 +95,24 @@ public final class UrlNormalizer {
         } catch (URISyntaxException e) {
             throw new InvalidUrlException();
         }
+    }
+
+    // 인코딩하면 한글 한 자가 9자라 512를 넘기므로 비ASCII 쪽을 디코딩해 맞춘다. ASCII escape는 구분자일 수 있어 풀지 않는다
+    private static String canonicalEscapes(String raw) {
+        return ESCAPE_RUN.matcher(raw).replaceAll(match -> {
+            String run = match.group();
+            String upper = run.toUpperCase(Locale.ROOT);
+            if (run.charAt(1) < '8') {
+                return upper;
+            }
+            byte[] bytes = HexFormat.of().parseHex(run.replace("%", ""));
+            try {
+                String decoded = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+                return Matcher.quoteReplacement(decoded);
+            } catch (CharacterCodingException e) {
+                return upper;
+            }
+        });
     }
 
     private static String name(String param) {

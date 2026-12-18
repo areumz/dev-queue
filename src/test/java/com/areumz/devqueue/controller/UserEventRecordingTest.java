@@ -57,7 +57,7 @@ class UserEventRecordingTest {
     @Test
     void savingAnArticleRecordsArticleSaved() throws Exception {
         mockMvc.perform(post("/articles/new").with(TestAuth.loginAs(alice)).with(csrf())
-                .param("title", "t").param("url", "https://example.com")
+                .param("title", "t").param("url", "https://example.com/new")
                 .param("category", "AI").param("memo", "m"))
                 .andExpect(status().is3xxRedirection());
 
@@ -145,7 +145,7 @@ class UserEventRecordingTest {
 
     @Test
     void popupMemorizeRecordsWordMemorizedPerWord() throws Exception {
-        Article other = saveArticle(alice);
+        Article other = saveArticle(alice, "https://example.com/other");
         Vocabulary w1 = vocabularyRepository.save(new Vocabulary("a", "뜻", article.getId()));
         Vocabulary w2 = vocabularyRepository.save(new Vocabulary("b", "뜻", other.getId()));
 
@@ -243,7 +243,11 @@ class UserEventRecordingTest {
     }
 
     private Article saveArticle(User owner) {
-        Article a = new Article("제목", "https://example.com", Category.AI, "메모");
+        return saveArticle(owner, "https://example.com");
+    }
+
+    private Article saveArticle(User owner, String url) {
+        Article a = new Article("제목", url, Category.AI, "메모");
         a.setUserId(owner.getId());
         return articleRepository.save(a);
     }

@@ -31,7 +31,9 @@ class UrlNormalizerTest {
             https://example.com:443/a -> example.com/a
             http://example.com:80/a -> example.com/a
             https://example.com:8443/a -> example.com:8443/a
-            https://example.com/%ED%95%9C%EA%B8%80 -> example.com/%ED%95%9C%EA%B8%80
+            https://example.com/%ED%95%9C%EA%B8%80 -> example.com/한글
+            https://example.com/%ed%95%9c%2f%ea%b8%80 -> example.com/한%2F글
+            https://example.com/%ff%fe -> example.com/%FF%FE
             https://youtu.be/abc123?si=XYZ -> youtube.com/watch?v=abc123
             https://youtu.be/abc123?t=30 -> youtube.com/watch?t=30&v=abc123
             https://www.youtube.com/watch?v=abc123&utm_source=x -> youtube.com/watch?v=abc123
@@ -49,6 +51,31 @@ class UrlNormalizerTest {
         assertThat(UrlNormalizer.normalize(url)).isEqualTo("example.com/a");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiterString = " -> ", textBlock = """
+            https://a.com/한글 -> https://a.com/%ED%95%9C%EA%B8%80
+            https://a.com/s?q=한글 -> https://a.com/s?q=%ED%95%9C%EA%B8%80
+            https://a.com/한글 -> https://a.com/%ed%95%9c%ea%b8%80
+            https://a.com/s?q=한글 -> https://a.com/s?q=%ed%95%9c%ea%b8%80
+            https://a.com/a%2fb -> https://a.com/a%2Fb
+            https://a.com/s?q=a%26b -> https://a.com/s?q=a%26b
+            """)
+    void rawAndPercentEncodedKoreanGiveSameKey(String raw, String encoded) {
+        assertThat(UrlNormalizer.normalize(raw)).isEqualTo(UrlNormalizer.normalize(encoded));
+    }
+
+    @Test
+    void escapedSlashIsNotASeparator() {
+        assertThat(UrlNormalizer.normalize("https://a.com/a%2Fb"))
+                .isNotEqualTo(UrlNormalizer.normalize("https://a.com/a/b"));
+    }
+
+    @Test
+    void accepts200CharacterKoreanPath() {
+        String path = "한".repeat(200);
+        assertThat(UrlNormalizer.normalize("https://a.com/" + path)).isEqualTo("a.com/" + path);
+    }
+
     @Test
     void pathCaseIsKept() {
         assertThat(UrlNormalizer.normalize("https://example.com/A"))
@@ -57,7 +84,8 @@ class UrlNormalizerTest {
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"ftp://x.com", "javascript:alert(1)", "https://", "not a url", ""})
+    @ValueSource(strings = {"ftp://x.com", "javascript:alert(1)", "https://", "not a url", "",
+        "https://www./a", "https://www."})
     void rejectsInvalid(String url) {
         assertThatThrownBy(() -> UrlNormalizer.normalize(url)).isInstanceOf(InvalidUrlException.class);
     }
