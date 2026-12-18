@@ -5,7 +5,7 @@ Spring을 JSON API로 바꾸고, Next.js 화면과 크롬 확장 프로그램이
 
 | 순서 | 사이클 | 목표 | 상태 |
 |---|---|---|---|
-| a-1 | [API 핵심 + url_key](a1-api-core-brainstorming.md) | 글·단어·팝업 JSON API, 401/에러 JSON, CSRF 쿠키 방식, URL 정규화와 중복 방지 | 설계 승인 대기 |
+| a-1 | [API 핵심 + url_key](a1-api-core-brainstorming.md) | 글·단어·팝업 JSON API, 401/에러 JSON, CSRF 쿠키 방식, URL 정규화와 중복 방지 | 구현 완료, PR 리뷰 대기 |
 | a-2 | 계정 API | 로그인·가입·이메일 인증·비밀번호 재설정·Google 연결·마이페이지·탈퇴를 JSON API로 | 대기 |
 | a-3 | 새 UI용 데이터 API | 읽기 상태 3단계, 저장 시각, 단어의 예문·해석·저장 시각, 전체 단어 목록, 홈 통계 | 대기. 아래 "새 디자인에서 나온 결정 거리" 먼저 |
 | b | Next.js + 새 디자인 | 정적 export 화면으로 Thymeleaf 교체, [디자인 시안](https://claude.ai/artifact/7YWfycLqw9rDYuAWtbgiFP) 적용. 화면에 필요한 새 데이터(진행 중 상태, 영상/문서 구분, 홈 통계)는 여기서 추가 | 대기 |
