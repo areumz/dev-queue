@@ -12,7 +12,7 @@
 
 - 브랜치: `feature/v2-1a1-api-core`(main에서 분기). 지금 main에 있는 문서 파일(`docs/brainstorming/v2-1/`, `docs/decisions/0006`, 이 계획)은 브랜치를 만들 때 함께 가져간다.
 - TDD: 실패하는 테스트를 실행해 실패를 확인한 뒤 구현한다.
-- 커밋은 사용자 승인 후 Task별로 한다. **실패하는 테스트 상태로는 커밋하지 않는다.** 메시지는 `feat:`, `fix:`, `docs:` 형식의 영어 소문자 요약이다.
+- 커밋은 승인 후 Task별로 한다. **실패하는 테스트 상태로는 커밋하지 않는다.** 메시지는 `feat:`, `fix:`, `docs:` 형식의 영어 소문자 요약이다.
 - 만든 `V*.sql`은 고치지 않는다. `ddl-auto=validate`.
 - 비즈니스 로직은 Service에 둔다. Repository를 바꾸면 `repository/` 인터페이스, `jpa/` 어댑터, Spring Data 인터페이스, `memory/` 구현을 모두 맞춘다.
 - 컨트롤러·통합 테스트는 클래스에 `@IntegrationTest @Transactional`, 로그인은 `TestAuth.loginAs(user)`, 쓰기 요청에는 `.with(csrf())`. 남의 리소스는 404를 기대한다. **동시 요청 테스트는 `@Transactional`을 붙이지 않는다**(실제로 커밋하고 `@AfterEach`에서 지운다).
