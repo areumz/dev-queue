@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** 메시지는 고정 문구만 쓴다. 예외 메시지를 그대로 내보내면 내부 정보가 샌다. */
-// HTML을 돌려주는 GlobalExceptionHandler보다 먼저 잡아야 한다
+/** 메시지는 고정 문구만 사용 */
+// 예외 처리 우선순위 가장 높게 설정 : HTML을 돌려주는 GlobalExceptionHandler보다 먼저 잡아야함
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(basePackages = "com.areumz.devqueue.controller.api")
 public class ApiExceptionHandler {

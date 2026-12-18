@@ -118,7 +118,7 @@ public class VocabularyService {
         Map<Long, Article> articles = articleRepository
                 .findAllById(words.stream().map(Vocabulary::getArticleId).distinct().toList())
                 .stream().collect(Collectors.toMap(Article::getId, Function.identity()));
-        // 두 조회 사이에 글이 지워질 수 있다
+        // 단어 조회 후 관련 글이 삭제되었을 수 있으므로, 조회된 글이 존재하는 단어만 반환
         return words.stream()
                 .filter(word -> articles.containsKey(word.getArticleId()))
                 .map(word -> new PopupWord(word, articles.get(word.getArticleId())))

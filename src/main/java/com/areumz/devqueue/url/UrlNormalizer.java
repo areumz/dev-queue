@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** URL을 중복 판별용 키로 바꾼다. */
+/** URL을 중복 판별용 키로 변환 */
 public final class UrlNormalizer {
     public static final int MAX_KEY_LENGTH = 512;
 
@@ -44,7 +44,7 @@ public final class UrlNormalizer {
         if (host.isEmpty()) {
             throw new InvalidUrlException();
         }
-        // 디코딩하면 %26, %2F 등이 구분자로 변하므로 raw 값을 쓴다
+        // 디코딩하면 %26, %2F 등이 구분자로 변하므로 raw 값 사용
         String path = canonicalEscapes(uri.getRawPath());
         List<String> params = new ArrayList<>();
         if (uri.getRawQuery() != null) {
@@ -59,7 +59,6 @@ public final class UrlNormalizer {
             params.add("v=" + path.substring(1).split("/", 2)[0]);
             path = "/watch";
         }
-        // List.sort는 안정 정렬이라 같은 이름은 원래 순서가 남는다
         params.sort(Comparator.comparing(UrlNormalizer::name));
 
         int end = path.length();
@@ -97,7 +96,7 @@ public final class UrlNormalizer {
         }
     }
 
-    // 인코딩하면 한글 한 자가 9자라 512를 넘기므로 비ASCII 쪽을 디코딩해 맞춘다. ASCII escape는 구분자일 수 있어 풀지 않는다
+    // 인코딩하면 한글 한 자가 9자라 512를 넘기므로 비ASCII 쪽을 디코딩해 맞춤. ASCII escape는 구분자일 수 있어 풀지 않음
     private static String canonicalEscapes(String raw) {
         return ESCAPE_RUN.matcher(raw).replaceAll(match -> {
             String run = match.group();
