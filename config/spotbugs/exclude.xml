@@ -14,4 +14,9 @@
         <Class name="com.areumz.devqueue.service.AccountLinkService$Outcome"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
+    <!-- False positive: same as above. PopupWord only carries JPA entities from the service to the API controller. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.VocabularyService$PopupWord"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 </FindBugsFilter>

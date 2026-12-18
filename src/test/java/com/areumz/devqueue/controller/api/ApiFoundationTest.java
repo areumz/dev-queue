@@ -85,8 +85,9 @@ class ApiFoundationTest {
         String token = JsonPath.read(body, "$.token");
 
         mockMvc.perform(post("/api/popup/confirm").session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}")
                         .header("X-CSRF-TOKEN", token).with(TestAuth.loginAs(alice)))
-                .andExpect(status().is(not(403)));
+                .andExpect(status().isNoContent());
     }
 
     // 매핑이 하나뿐이면 Spring Security가 그 핸들러를 모든 경로에 쓴다. 그 함정을 막는 테스트
