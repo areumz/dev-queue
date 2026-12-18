@@ -2,6 +2,7 @@ package com.areumz.devqueue.controller.api;
 
 import com.areumz.devqueue.auth.LoginUser;
 import com.areumz.devqueue.service.VocabularyService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,7 +30,7 @@ public class PopupApiController {
 
     @PostMapping("/confirm")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void confirm(@RequestBody ConfirmRequest request, @AuthenticationPrincipal LoginUser user) {
+    void confirm(@Valid @RequestBody ConfirmRequest request, @AuthenticationPrincipal LoginUser user) {
         vocabularyService.memorize(request.ids(), user.getId());
     }
 }

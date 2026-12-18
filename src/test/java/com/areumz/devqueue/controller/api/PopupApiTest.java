@@ -134,6 +134,19 @@ class PopupApiTest {
     }
 
     @Test
+    void confirmWithMoreThanThreeIdsIs400() throws Exception {
+        Vocabulary first = word(alice, 0);
+        String body = "{\"ids\":[%d,%d,%d,%d]}".formatted(first.getId(), word(alice, 1).getId(),
+                word(alice, 2).getId(), word(alice, 3).getId());
+
+        confirm(body).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+
+        assertThat(memorized(first)).isFalse();
+        assertThat(userRepository.findById(alice.getId()).orElseThrow().getLastPopupDate()).isNull();
+    }
+
+    @Test
     void unparsableStoredUrlHasNullHost() throws Exception {
         Vocabulary word = word(alice, 0);
         em.flush();

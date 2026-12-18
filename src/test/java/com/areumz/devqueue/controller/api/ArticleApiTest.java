@@ -112,12 +112,27 @@ class ArticleApiTest {
 
     @Test
     void detailOfOthersIs404() throws Exception {
-        String path = "/api/articles/" + save(bob, "https://example.com/1", Category.AI).getId();
+        Long id = save(bob, "https://example.com/1", Category.AI).getId();
+        String path = "/api/articles/" + id;
 
         expectError(asAlice(get(path)), 404, "NOT_FOUND");
-        expectError(asAlice(json(put(path), body("t", "https://example.com/x", "AI", ""))), 404, "NOT_FOUND");
+        expectError(asAlice(json(put(path), body("t", "https://example.com/x", "JOB", ""))), 404, "NOT_FOUND");
+        assertUnchanged(id);
         expectError(asAlice(delete(path)), 404, "NOT_FOUND");
+        assertUnchanged(id);
         expectError(asAlice(json(put(path + "/memo"), "{\"memo\":\"m\"}")), 404, "NOT_FOUND");
+        assertUnchanged(id);
+    }
+
+    // flush + clear: 메모리의 엔티티가 아니라 DB에 반영될 값을 본다
+    private void assertUnchanged(Long id) {
+        em.flush();
+        em.clear();
+        Article article = articleRepository.findById(id).orElseThrow();
+        assertThat(article.getTitle()).isEqualTo("제목");
+        assertThat(article.getUrl()).isEqualTo("https://example.com/1");
+        assertThat(article.getCategory()).isEqualTo(Category.AI);
+        assertThat(article.getMemo()).isEqualTo("메모");
     }
 
     @Test
