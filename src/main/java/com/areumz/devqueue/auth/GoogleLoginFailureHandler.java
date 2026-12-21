@@ -2,6 +2,7 @@ package com.areumz.devqueue.auth;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.time.Clock;
 import org.slf4j.Logger;
@@ -9,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,9 +19,11 @@ public class GoogleLoginFailureHandler implements AuthenticationFailureHandler {
     private static final Logger LOG = LoggerFactory.getLogger(GoogleLoginFailureHandler.class);
 
     private final Clock clock;
+    private final CsrfTokenRepository csrfTokens;
 
-    public GoogleLoginFailureHandler(Clock clock) {
+    public GoogleLoginFailureHandler(Clock clock, CsrfTokenRepository csrfTokens) {
         this.clock = clock;
+        this.csrfTokens = csrfTokens;
     }
 
     @Override
@@ -30,7 +33,7 @@ public class GoogleLoginFailureHandler implements AuthenticationFailureHandler {
             // 남이 심어 둔 세션에 연결 대기를 담지 않게 세션 ID와 CSRF 토큰을 바꿈(세션 고정 공격 방지)
             request.getSession();
             request.changeSessionId();
-            new HttpSessionCsrfTokenRepository().saveToken(null, request, response);
+            csrfTokens.saveToken(null, request, response);
             request.getSession().setAttribute(PendingGoogleLink.SESSION_KEY, new PendingGoogleLink(
                     link.getLink(), clock.instant()));
             response.sendRedirect(request.getContextPath() + "/oauth/link");
@@ -39,6 +42,13 @@ public class GoogleLoginFailureHandler implements AuthenticationFailureHandler {
         LOG.warn("google login failed: {}", errorCode(exception));
         String code = exception instanceof GoogleLoginRejectedException rejected
                 ? rejected.getError().getErrorCode() : "failed";
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(GoogleLinkIntent.SESSION_KEY) != null) {
+            // 마이페이지에서 시작한 연결. 세션의 로그인 정보는 건드리지 않는다(실패해도 로그인 유지)
+            session.removeAttribute(GoogleLinkIntent.SESSION_KEY);
+            response.sendRedirect(request.getContextPath() + "/mypage?google=" + code);
+            return;
+        }
         response.sendRedirect(request.getContextPath() + "/login?google=" + code);
     }
 

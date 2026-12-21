@@ -1,6 +1,8 @@
 package com.areumz.devqueue.service;
 
 import com.areumz.devqueue.domain.User;
+import com.areumz.devqueue.exception.GoogleLinkNotAllowedException;
+import com.areumz.devqueue.exception.ResourceNotFoundException;
 import com.areumz.devqueue.repository.UserRepository;
 import java.io.Serializable;
 import java.util.List;
@@ -23,10 +25,21 @@ public class GoogleAccountService {
     public record Link(Long userId, String googleSub, String email) implements Decision, Serializable {
     }
 
-    public record Reject(String code) implements Decision {
+    public record Reject(String code) implements Decision, LinkResult {
         public static final String EMAIL_UNVERIFIED = "email-unverified";
         public static final String CANNOT_LINK = "cannot-link";
         public static final String RETRY = "retry";
+        public static final String EMAIL_MISMATCH = "email-mismatch";
+        public static final String ALREADY_LINKED = "already-linked";
+        public static final String EXPIRED = "expired";
+        public static final String FAILED = "failed";
+    }
+
+    /** 로그인한 사용자가 마이페이지에서 시작한 연결의 결과. */
+    public sealed interface LinkResult permits Linked, Reject {
+    }
+
+    public record Linked(User user) implements LinkResult {
     }
 
     private static final int MAX_NICKNAME = 255;
@@ -59,6 +72,43 @@ public class GoogleAccountService {
             return new Login(userRepository.save(User.fromGoogle(username, nicknameFrom(name), email, sub)));
         } catch (DataIntegrityViolationException e) {
             return new Reject(Reject.RETRY);   // 첫 로그인이 동시에 두 번 들어온 경우
+        }
+    }
+
+    /** 마이페이지에서 연결을 시작할 수 있는지 미리 확인 */
+    public void checkLinkable(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(ResourceNotFoundException::new);
+        if (user.getGoogleSub() != null) {
+            throw new GoogleLinkNotAllowedException(GoogleLinkNotAllowedException.ALREADY_LINKED);
+        }
+        if (user.getVerifiedEmail() == null) {
+            throw new GoogleLinkNotAllowedException(GoogleLinkNotAllowedException.EMAIL_NOT_VERIFIED);
+        }
+    }
+
+    /** 로그인한 사용자 계정에 Google 연결. Google 이메일이 계정의 인증된 이메일과 같을 때만. */
+    // decide와 같은 이유로 @Transactional x
+    public LinkResult linkToExisting(Long userId, String sub, String rawEmail, boolean emailVerified) {
+        String email = UserService.normalizeEmail(rawEmail);
+        if (!emailVerified || email == null) {
+            return new Reject(Reject.EMAIL_UNVERIFIED);
+        }
+        Optional<User> found = userRepository.findById(userId);
+        if (found.isEmpty()) {
+            return new Reject(Reject.FAILED);
+        }
+        User user = found.get();
+        if (!email.equals(user.getVerifiedEmail())) {
+            return new Reject(Reject.EMAIL_MISMATCH);
+        }
+        if (user.getGoogleSub() != null || userRepository.findByGoogleSub(sub).isPresent()) {
+            return new Reject(Reject.ALREADY_LINKED);
+        }
+        user.linkGoogle(sub);
+        try {
+            return new Linked(userRepository.saveAndFlush(user));
+        } catch (DataIntegrityViolationException e) {
+            return new Reject(Reject.RETRY);   // 같은 sub 연결이 동시에 들어온 경우
         }
     }
 

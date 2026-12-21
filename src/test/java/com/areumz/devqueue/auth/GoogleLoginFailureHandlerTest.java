@@ -7,20 +7,26 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.areumz.devqueue.service.GoogleAccountService;
 import java.time.Clock;
+import java.time.Instant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 class GoogleLoginFailureHandlerTest {
 
-    private final GoogleLoginFailureHandler handler = new GoogleLoginFailureHandler(Clock.systemUTC());
+    private final GoogleLoginFailureHandler handler = new GoogleLoginFailureHandler(Clock.systemUTC(),
+            new HttpSessionCsrfTokenRepository());
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final MockHttpServletResponse response = new MockHttpServletResponse();
     private final Logger logger = (Logger) LoggerFactory.getLogger(GoogleLoginFailureHandler.class);
@@ -110,5 +116,64 @@ class GoogleLoginFailureHandlerTest {
 
         assertThat(response.getRedirectedUrl()).isEqualTo("/login?google=cannot-link");
         assertThat(request.getSession().getAttribute(PendingGoogleLink.SESSION_KEY)).isNull();
+    }
+
+    // ---- 연결 의도가 있을 때(로그인한 사용자가 마이페이지에서 연결을 시작함) ----
+
+    private void withIntent() {
+        request.getSession().setAttribute(GoogleLinkIntent.SESSION_KEY, new GoogleLinkIntent(7L, Instant.now()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"email-unverified", "email-mismatch", "already-linked", "expired", "retry"})
+    void failureWithIntentRedirectsToMypageWithCodeAndClearsIntent(String code) throws Exception {
+        withIntent();
+
+        handler.onAuthenticationFailure(request, response, new GoogleLoginRejectedException(code));
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/mypage?google=" + code);
+        assertThat(request.getSession().getAttribute(GoogleLinkIntent.SESSION_KEY)).isNull();
+    }
+
+    /** Google 동의 화면에서 취소(access_denied)하면 사용자 서비스는 불리지 않는다. 의도가 남아 있어 연결 시도임을 안다. */
+    @Test
+    void oauthErrorOrCancelWithIntentGoesToFailed() throws Exception {
+        withIntent();
+
+        handler.onAuthenticationFailure(request, response,
+                new OAuth2AuthenticationException(new OAuth2Error("access_denied")));
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/mypage?google=failed");
+        assertThat(request.getSession().getAttribute(GoogleLinkIntent.SESSION_KEY)).isNull();
+    }
+
+    /**
+     * 세션에 저장된 로그인 정보는 건드리지 않는다. 실제 필터 체인에서도 로그인이 남는 것은
+     * GoogleLinkApiTest.afterFailedLinkApiMeStillReturns200WithSameAccount가 확인한다.
+     */
+    @Test
+    void failureWithIntentKeepsUserLoggedIn() throws Exception {
+        SecurityContextImpl login = new SecurityContextImpl();
+        request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, login);
+        String sessionId = request.getSession().getId();
+        withIntent();
+
+        handler.onAuthenticationFailure(request, response, new GoogleLoginRejectedException("email-mismatch"));
+
+        assertThat(request.getSession().getId()).isEqualTo(sessionId);
+        assertThat(request.getSession().getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY))
+                .isSameAs(login);
+    }
+
+    @Test
+    void failureWithoutIntentUnchanged() throws Exception {
+        handler.onAuthenticationFailure(request, response,
+                new GoogleLoginRejectedException(GoogleAccountService.Reject.EMAIL_UNVERIFIED));
+        assertThat(response.getRedirectedUrl()).isEqualTo("/login?google=email-unverified");
+
+        MockHttpServletResponse linkResponse = new MockHttpServletResponse();
+        handler.onAuthenticationFailure(request, linkResponse,
+                new GoogleLinkRequiredException(new GoogleAccountService.Link(3L, "sub-1", "a@x.com")));
+        assertThat(linkResponse.getRedirectedUrl()).isEqualTo("/oauth/link");
     }
 }
