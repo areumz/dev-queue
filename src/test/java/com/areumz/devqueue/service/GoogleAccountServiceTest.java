@@ -1,12 +1,16 @@
 package com.areumz.devqueue.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
+import com.areumz.devqueue.exception.GoogleLinkNotAllowedException;
 import com.areumz.devqueue.repository.UserRepository;
 import com.areumz.devqueue.service.GoogleAccountService.Decision;
 import com.areumz.devqueue.service.GoogleAccountService.Link;
+import com.areumz.devqueue.service.GoogleAccountService.LinkResult;
+import com.areumz.devqueue.service.GoogleAccountService.Linked;
 import com.areumz.devqueue.service.GoogleAccountService.Login;
 import com.areumz.devqueue.service.GoogleAccountService.Reject;
 import com.areumz.devqueue.support.IntegrationTest;
@@ -109,5 +113,52 @@ class GoogleAccountServiceTest {
 
         assertThat(noName.getNickname()).isEqualTo("사용자");
         assertThat(longName.getNickname()).hasSize(255);
+    }
+
+    // ---- 로그인한 사용자가 마이페이지에서 연결(설계 a-2 5장) ----
+
+    @Test
+    void linkToExistingLinksWhenEmailMatchesVerifiedEmailIgnoringCase() {
+        User alice = save("alice", "hashed", "a@x.com", true);
+
+        LinkResult result = service.linkToExisting(alice.getId(), "sub-1", " A@X.com ", true);
+
+        assertThat(result).isEqualTo(new Linked(alice));
+        assertThat(userRepository.findById(alice.getId()).orElseThrow().getGoogleSub()).isEqualTo("sub-1");
+    }
+
+    @Test
+    void linkToExistingRejections() {
+        User alice = save("alice", "hashed", "a@x.com", true);
+        User unverified = save("bob", "hashed", "b@x.com", false);
+        save("carol", "hashed", "c@x.com", true).linkGoogle("sub-carol");
+
+        assertThat(service.linkToExisting(alice.getId(), "sub-1", "a@x.com", false))
+                .isEqualTo(new Reject(Reject.EMAIL_UNVERIFIED));
+        assertThat(service.linkToExisting(alice.getId(), "sub-1", "other@x.com", true))
+                .isEqualTo(new Reject(Reject.EMAIL_MISMATCH));
+        assertThat(service.linkToExisting(unverified.getId(), "sub-1", "b@x.com", true))
+                .isEqualTo(new Reject(Reject.EMAIL_MISMATCH));
+        assertThat(service.linkToExisting(alice.getId(), "sub-carol", "a@x.com", true))
+                .isEqualTo(new Reject(Reject.ALREADY_LINKED));
+        assertThat(alice.getGoogleSub()).isNull();
+        alice.linkGoogle("sub-old");
+        assertThat(service.linkToExisting(alice.getId(), "sub-1", "a@x.com", true))
+                .isEqualTo(new Reject(Reject.ALREADY_LINKED));
+    }
+
+    @Test
+    void checkLinkable() {
+        User unverified = save("bob", "hashed", "b@x.com", false);
+        User linked = save("carol", "hashed", "c@x.com", true);
+        linked.linkGoogle("sub-carol");
+
+        service.checkLinkable(save("alice", "hashed", "a@x.com", true).getId());
+        assertThatThrownBy(() -> service.checkLinkable(unverified.getId()))
+                .isInstanceOfSatisfying(GoogleLinkNotAllowedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("EMAIL_NOT_VERIFIED"));
+        assertThatThrownBy(() -> service.checkLinkable(linked.getId()))
+                .isInstanceOfSatisfying(GoogleLinkNotAllowedException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("ALREADY_LINKED"));
     }
 }

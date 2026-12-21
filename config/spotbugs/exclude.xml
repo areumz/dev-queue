@@ -9,6 +9,11 @@
         <Class name="com.areumz.devqueue.service.GoogleAccountService$Login"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
+    <!-- False positive: same as above. Linked only carries the linked JPA entity from the service to the principal factory (Google link from my page). -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.GoogleAccountService$Linked"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
     <!-- False positive: same as above. Outcome only carries the saved JPA entity from the link service to the controller. -->
     <Match>
         <Class name="com.areumz.devqueue.service.AccountLinkService$Outcome"/>
@@ -17,6 +22,11 @@
     <!-- False positive: same as above. PopupWord only carries JPA entities from the service to the API controller. -->
     <Match>
         <Class name="com.areumz.devqueue.service.VocabularyService$PopupWord"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <!-- False positive: same as above. ProfileUpdate only carries the updated JPA entity from the service to the API controller (session refresh). -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.UserService$ProfileUpdate"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
 </FindBugsFilter>

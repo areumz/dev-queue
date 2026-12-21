@@ -4,7 +4,7 @@
 
 ## 스택
 
-Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 Spring Security 폼 로그인 + BCrypt(세션에는 로그인 사용자 객체만 저장: 폼 로그인은 `LoginUser`, Google 로그인은 ID 토큰 클레임을 담은 `GoogleLoginUser`. Google 연결 대기(`PendingGoogleLink`)와 Google 토큰도 세션에만 둔다).
+Java 25, Spring Boot 4.1.1, Thymeleaf(SSR), Spring Data JPA, MySQL 8. 인증은 Spring Security 폼 로그인 + BCrypt(세션에는 로그인 사용자 객체만 저장: 폼 로그인은 `LoginUser`, Google 로그인은 ID 토큰 클레임을 담은 `GoogleLoginUser`. Google 연결 대기(`PendingGoogleLink`), 로그인 후 연결하기 의도(`GoogleLinkIntent`, 10분)와 Google 토큰도 세션에만 둔다).
 
 DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `V*.sql`은 고치지 않고 새 번호를 추가한다. `ddl-auto=validate`.
 
@@ -47,7 +47,7 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 
 - 모든 리소스 접근(조회·수정·삭제)에서 로그인 사용자의 소유권을 검증한다.
 - 사용자가 입력한 URL은 http/https만 허용한다.
-- `/api`는 로그인 안 됨 401·CSRF 실패 403·남의 리소스 404를 JSON으로 돌려준다. 쓰기 요청의 CSRF 토큰은 `GET /api/csrf`로 받는다.
+- `/api`는 로그인 안 됨 401·CSRF 실패 403·남의 리소스 404를 JSON으로 돌려준다. 쓰기 요청의 CSRF 토큰은 `GET /api/csrf`로 받는다. 계정 API 오류 코드: `INVALID_CREDENTIALS` 401, `LOGIN_LOCKED` 429, `DUPLICATE_USERNAME`·`DUPLICATE_EMAIL`·`EMAIL_NOT_VERIFIED`·`ALREADY_LINKED` 409, `INVALID_TOKEN`·`WRONG_PASSWORD`·`WRONG_CONFIRM_PHRASE` 400(현재 비밀번호 틀림도 401이 아니라 400). 로그인·로그아웃·탈퇴 뒤에는 CSRF 토큰이 바뀌니 `GET /api/csrf`를 다시 받는다.
 
 ## 워크플로
 

@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.Clock;
 import java.util.Optional;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,9 +23,11 @@ public class OAuthLinkController {
     private final AccountLinkService linkService;
     private final LoginUserRefresher loginUserRefresher;
     private final Clock clock;
+    private final CsrfTokenRepository csrfTokens;
 
     public OAuthLinkController(AccountLinkService linkService, LoginUserRefresher loginUserRefresher,
-                               Clock clock) {
+                               Clock clock, CsrfTokenRepository csrfTokens) {
+        this.csrfTokens = csrfTokens;
         this.linkService = linkService;
         this.loginUserRefresher = loginUserRefresher;
         this.clock = clock;
@@ -89,7 +91,7 @@ public class OAuthLinkController {
         request.getSession().removeAttribute(PendingGoogleLink.SESSION_KEY);
         // 로그인 전에 쓰던 세션 ID와 CSRF 토큰은 버린다(세션 고정 공격 방지)
         request.changeSessionId();
-        new HttpSessionCsrfTokenRepository().saveToken(null, request, response);
+        csrfTokens.saveToken(null, request, response);
         loginUserRefresher.refresh(user, request, response);
         return "redirect:/articles";
     }
