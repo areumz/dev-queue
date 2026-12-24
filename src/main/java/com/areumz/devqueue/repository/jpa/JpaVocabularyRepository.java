@@ -34,6 +34,11 @@ public class JpaVocabularyRepository implements VocabularyRepository {
     }
 
     @Override
+    public List<Vocabulary> findByUserId(Long userId) {
+        return springDataJpaVocabularyRepository.findByUserId(userId);
+    }
+
+    @Override
     public List<Vocabulary> findUnmemorizedByUserId(Long userId) {
         return springDataJpaVocabularyRepository.findUnmemorizedByUserId(userId);
     }

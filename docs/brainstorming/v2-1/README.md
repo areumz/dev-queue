@@ -6,8 +6,8 @@ Spring을 JSON API로 바꾸고, Next.js 화면과 크롬 확장 프로그램이
 | 순서 | 사이클 | 목표 | 상태 |
 |---|---|---|---|
 | a-1 | [API 핵심 + url_key](a1-api-core-brainstorming.md) | 글·단어·팝업 JSON API, 401/에러 JSON, `GET /api/csrf`(세션 토큰), URL 정규화와 중복 방지 | 완료(PR #24, 배포됨) |
-| a-2 | [계정 API](a2-account-api-brainstorming.md) | 로그인·가입·이메일 인증·비밀번호 재설정·Google 연결하기·마이페이지·탈퇴를 JSON API로 | 구현 완료, 최종 리뷰·머지 대기 |
-| a-3 | 새 UI용 데이터 API | 읽기 상태 3단계, 저장 시각, 단어의 예문·해석·저장 시각, 전체 단어 목록, 홈 통계 | 대기. 아래 "새 디자인에서 나온 결정 거리" 먼저 |
+| a-2 | [계정 API](a2-account-api-brainstorming.md) | 로그인·가입·이메일 인증·비밀번호 재설정·Google 연결하기·마이페이지·탈퇴를 JSON API로 | 완료(PR #25, 배포됨) |
+| a-3 | [새 UI용 데이터 API](a3-data-api-brainstorming.md) | 읽기 상태 3단계, 저장 시각, 단어의 예문·저장 시각, 전체 단어 목록, 홈 통계(오늘의 큐 제외) | 구현 완료, 최종 리뷰·머지 대기 |
 | b | Next.js + 새 디자인 | 정적 export 화면으로 Thymeleaf 교체, [디자인 시안](https://claude.ai/artifact/7YWfycLqw9rDYuAWtbgiFP) 적용. 화면에 필요한 새 데이터(진행 중 상태, 영상/문서 구분, 홈 통계)는 여기서 추가 | 대기 |
 | c | 확장 프로그램 | 원클릭 저장 → 우클릭 단어 저장 → 문맥 문장 → LLM 뜻 | 대기 |
 

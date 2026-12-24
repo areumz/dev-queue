@@ -2,6 +2,8 @@ package com.areumz.devqueue.domain;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 public class Vocabulary {
 
@@ -12,6 +14,8 @@ public class Vocabulary {
     private String meaning;
     private boolean memorized;
     private Long articleId;
+    private String contextSentence;
+    private LocalDateTime createdAt;
 
     protected Vocabulary() {
     }
@@ -20,6 +24,11 @@ public class Vocabulary {
         this.word = word;
         this.meaning = meaning;
         this.articleId = articleId;
+    }
+
+    public Vocabulary(String word, String meaning, Long articleId, String contextSentence) {
+        this(word, meaning, articleId);
+        this.contextSentence = contextSentence;
     }
 
     public Long getId() {
@@ -44,6 +53,24 @@ public class Vocabulary {
 
     public Long getArticleId() {
         return articleId;
+    }
+
+    public String getContextSentence() {
+        return contextSentence;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void stampCreated(LocalDateTime now) {
+        this.createdAt = now;
+    }
+
+    public void edit(String word, String meaning, String contextSentence) {
+        this.word = word;
+        this.meaning = meaning;
+        this.contextSentence = contextSentence;
     }
 
     public void markMemorized() {

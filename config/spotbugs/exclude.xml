@@ -24,6 +24,16 @@
         <Class name="com.areumz.devqueue.service.VocabularyService$PopupWord"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
+    <!-- False positive: same as above. VocabularyEntry only carries JPA entities from the service to the API controller. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.VocabularyService$VocabularyEntry"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <!-- False positive: same as above. HomeStats carries a List of immutable records (List.toList()) from the service to the API controller. -->
+    <Match>
+        <Class name="com.areumz.devqueue.service.StatsService$HomeStats"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
     <!-- False positive: same as above. ProfileUpdate only carries the updated JPA entity from the service to the API controller (session refresh). -->
     <Match>
         <Class name="com.areumz.devqueue.service.UserService$ProfileUpdate"/>

@@ -25,6 +25,7 @@ import com.areumz.devqueue.repository.UserRepository;
 import com.areumz.devqueue.repository.VocabularyRepository;
 import com.areumz.devqueue.support.IntegrationTest;
 import com.areumz.devqueue.support.TestAuth;
+import java.time.Clock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -109,7 +110,8 @@ class ArticleDuplicateTest {
     void onlyTheUrlKeyConstraintBecomesDuplicate() {
         ArticleRepository repository = mock(ArticleRepository.class);
         UserEventRecorder recorder = mock(UserEventRecorder.class);
-        ArticleService service = new ArticleService(repository, mock(VocabularyRepository.class), recorder);
+        ArticleService service = new ArticleService(repository, mock(VocabularyRepository.class), recorder,
+                Clock.systemDefaultZone());
         DataIntegrityViolationException other = new DataIntegrityViolationException("fk_article_user");
         when(repository.saveAndFlush(any()))
                 .thenThrow(new DataIntegrityViolationException("x",

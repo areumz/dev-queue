@@ -3,6 +3,9 @@ package com.areumz.devqueue.domain;
 import com.areumz.devqueue.url.UrlNormalizer;
 import jakarta.persistence.*;
 import jakarta.persistence.Column;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(name = "uk_article_user_url_key", columnNames = {"user_id", "url_key"}))
@@ -21,8 +24,13 @@ public class Article {
     private Category category;
 
     private String memo;
-    @Column(name = "is_read")
-    private boolean read;
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(nullable = false, length = 20)
+    private ReadStatus status = ReadStatus.WAITING;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime completedAt;
     private Long userId;
 
     protected Article() {
@@ -61,7 +69,33 @@ public class Article {
     }
 
     public boolean isRead() {
-        return read;
+        return status == ReadStatus.DONE;
+    }
+
+    public ReadStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void stampCreated(LocalDateTime now) {
+        this.createdAt = now;
+    }
+
+    /** 같은 상태면 아무것도 바꾸지 않고 false. */
+    public boolean changeStatus(ReadStatus next, LocalDateTime now) {
+        if (status == next) {
+            return false;
+        }
+        status = next;
+        completedAt = next == ReadStatus.DONE ? now : null;
+        return true;
     }
 
     public Long getUserId() {
@@ -78,10 +112,6 @@ public class Article {
 
     public void changeMemo(String memo) {
         this.memo = memo;
-    }
-
-    public void toggleRead() {
-        this.read = !this.read;
     }
 
     public void changeTitle(String title) {
