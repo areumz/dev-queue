@@ -14,6 +14,8 @@ public class Vocabulary {
     private String meaning;
     private boolean memorized;
     private Long articleId;
+    // 500은 V10의 칸 길이. 안 적으면 Hibernate가 255로 알고 ddl-auto=update 서버에서 칸을 줄인다
+    @Column(length = 500)
     private String contextSentence;
     private LocalDateTime createdAt;
 
