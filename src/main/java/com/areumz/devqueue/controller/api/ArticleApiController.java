@@ -32,7 +32,7 @@ public class ArticleApiController {
     @GetMapping
     List<ArticleDto> list(@RequestParam(required = false) Category category,
                           @AuthenticationPrincipal LoginUser user) {
-        return articleService.findMyArticles(user.getId(), category).stream().map(ArticleDto::from).toList();
+        return articleService.findMyArticlesRecentFirst(user.getId(), category).stream().map(ArticleDto::from).toList();
     }
 
     @GetMapping("/lookup")
@@ -72,5 +72,12 @@ public class ArticleApiController {
     void updateMemo(@PathVariable Long id, @Valid @RequestBody MemoRequest request,
                     @AuthenticationPrincipal LoginUser user) {
         articleService.updateMemo(id, user.getId(), request.memo());
+    }
+
+    @PutMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updateStatus(@PathVariable Long id, @Valid @RequestBody StatusRequest request,
+                      @AuthenticationPrincipal LoginUser user) {
+        articleService.changeStatus(id, user.getId(), request.status());
     }
 }

@@ -13,6 +13,10 @@ public interface SpringDataJpaVocabularyRepository extends JpaRepository<Vocabul
 
     void deleteByArticleId(Long articleId);
 
+    @Query("select v from Vocabulary v where v.articleId in "
+            + "(select a.id from Article a where a.userId = :userId)")
+    List<Vocabulary> findByUserId(@Param("userId") Long userId);
+
     @Query("select v from Vocabulary v where v.memorized = false "
             + "and v.articleId in (select a.id from Article a where a.userId = :userId)")
     List<Vocabulary> findUnmemorizedByUserId(@Param("userId") Long userId);

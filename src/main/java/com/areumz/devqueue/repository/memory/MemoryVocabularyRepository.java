@@ -44,6 +44,16 @@ public class MemoryVocabularyRepository implements VocabularyRepository {
     }
 
     @Override
+    public List<Vocabulary> findByUserId(Long userId) {
+        Set<Long> myArticleIds = articleRepository.findByUserId(userId).stream()
+                .map(Article::getId)
+                .collect(Collectors.toSet());
+        return vocabularies.values().stream()
+                .filter(vocabulary -> myArticleIds.contains(vocabulary.getArticleId()))
+                .toList();
+    }
+
+    @Override
     public List<Vocabulary> findUnmemorizedByUserId(Long userId) {
         Set<Long> myArticleIds = articleRepository.findByUserId(userId).stream()
                 .map(Article::getId)

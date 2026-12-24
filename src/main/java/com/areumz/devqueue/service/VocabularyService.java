@@ -13,9 +13,12 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -23,6 +26,9 @@ import java.util.stream.Collectors;
 @Service
 public class VocabularyService {
     public record PopupWord(Vocabulary vocabulary, Article article) {
+    }
+
+    public record VocabularyEntry(Vocabulary vocabulary, Article article) {
     }
 
     private final VocabularyRepository vocabularyRepository;
@@ -45,10 +51,36 @@ public class VocabularyService {
 
     @Transactional
     public Vocabulary addVocabulary(Long articleId, Long userId, String word, String meaning) {
+        return addVocabulary(articleId, userId, word, meaning, null);
+    }
+
+    @Transactional
+    public Vocabulary addVocabulary(Long articleId, Long userId, String word, String meaning,
+                                    String contextSentence) {
         findMyArticle(articleId, userId);
-        Vocabulary saved = vocabularyRepository.save(new Vocabulary(word, meaning, articleId));
+        Vocabulary vocabulary = new Vocabulary(word, meaning, articleId, normalize(contextSentence));
+        vocabulary.stampCreated(LocalDateTime.now(clock));
+        Vocabulary saved = vocabularyRepository.save(vocabulary);
         eventRecorder.record(userId, articleId, UserEventType.WORD_ADDED);
         return saved;
+    }
+
+    @Transactional
+    public void updateVocabulary(Long id, Long userId, String word, String meaning, String contextSentence) {
+        Vocabulary vocabulary = findMyVocabulary(id, userId);
+        vocabulary.edit(word, meaning, normalize(contextSentence));
+        eventRecorder.record(userId, vocabulary.getArticleId(), UserEventType.WORD_EDITED);
+    }
+
+    private static String lower(String text) {
+        return text == null ? "" : text.toLowerCase(Locale.ROOT);
+    }
+
+    private static String normalize(String contextSentence) {
+        if (contextSentence == null || contextSentence.isBlank()) {
+            return null;
+        }
+        return contextSentence.strip();
     }
 
     public List<Vocabulary> findByArticleId(Long articleId, Long userId) {
@@ -96,6 +128,31 @@ public class VocabularyService {
         Vocabulary vocabulary = vocabularyRepository.findById(id).orElseThrow(ResourceNotFoundException::new);
         findMyArticle(vocabulary.getArticleId(), userId);
         return vocabulary;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VocabularyEntry> findMyVocabularies(Long userId, Boolean memorized, String q,
+                                                    VocabularySort sort) {
+        // 필터·정렬을 자바에서 한다. 한 사람이 수천 건을 넘으면 DB 쿼리로 옮긴다.
+        String keyword = q == null ? "" : q.strip().toLowerCase(Locale.ROOT);
+        List<Vocabulary> words = vocabularyRepository.findByUserId(userId);
+        Map<Long, Article> articles = articleRepository
+                .findAllById(words.stream().map(Vocabulary::getArticleId).distinct().toList())
+                .stream().collect(Collectors.toMap(Article::getId, Function.identity()));
+        Comparator<Vocabulary> order = switch (sort == null ? VocabularySort.NEWEST : sort) {
+            case NEWEST -> Comparator.comparing(Vocabulary::getId).reversed();
+            case OLDEST -> Comparator.comparing(Vocabulary::getId);
+            case ALPHA -> Comparator.comparing((Vocabulary v) -> lower(v.getWord()))
+                    .thenComparing(Vocabulary::getId);
+        };
+        return words.stream()
+                .filter(v -> articles.containsKey(v.getArticleId()))
+                .filter(v -> memorized == null || v.isMemorized() == memorized)
+                .filter(v -> keyword.isEmpty() || lower(v.getWord()).contains(keyword)
+                        || lower(v.getMeaning()).contains(keyword))
+                .sorted(order)
+                .map(v -> new VocabularyEntry(v, articles.get(v.getArticleId())))
+                .toList();
     }
 
     public List<Vocabulary> findUnmemorizedVocabulariesByUserId(Long userId) {

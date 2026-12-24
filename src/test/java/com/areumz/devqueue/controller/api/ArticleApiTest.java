@@ -1,6 +1,7 @@
 package com.areumz.devqueue.controller.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
+import com.areumz.devqueue.domain.ReadStatus;
 import com.areumz.devqueue.domain.Role;
 import com.areumz.devqueue.domain.User;
 import com.areumz.devqueue.domain.UserEvent;
@@ -20,6 +22,7 @@ import com.areumz.devqueue.domain.UserEventType;
 import com.areumz.devqueue.domain.Vocabulary;
 import com.areumz.devqueue.exception.DuplicateArticleException;
 import com.areumz.devqueue.repository.ArticleRepository;
+import com.areumz.devqueue.service.ArticleService;
 import com.areumz.devqueue.repository.UserRepository;
 import com.areumz.devqueue.repository.VocabularyRepository;
 import com.areumz.devqueue.repository.jpa.SpringDataJpaUserEventRepository;
@@ -54,6 +57,9 @@ class ArticleApiTest {
 
     @Autowired
     EntityManager em;
+
+    @Autowired
+    ArticleService articleService;
 
     @Autowired
     UserRepository userRepository;
@@ -103,7 +109,8 @@ class ArticleApiTest {
                 .andExpect(jsonPath("$.id").value(article.getId()))
                 .andExpect(jsonPath("$.category.code").value("DEV_DOC"))
                 .andExpect(jsonPath("$.category.label").value("개발문서"))
-                .andExpect(jsonPath("$.read").value(false))
+                .andExpect(jsonPath("$.status").value("WAITING"))
+                .andExpect(jsonPath("$.read").doesNotExist())
                 .andExpect(jsonPath("$.userId").doesNotExist());
 
         assertThat(eventRepository.findByUserIdOrderByIdAsc(alice.getId()))
@@ -244,6 +251,80 @@ class ArticleApiTest {
         // 빈 값은 String으로 그대로 들어와서 서비스의 URL 검증에 걸린다
         expectError(asAlice(get("/api/articles/lookup").param("url", "")), 400, "INVALID_URL");
         expectError(asAlice(get("/api/articles/lookup").param("url", "ftp://x")), 400, "INVALID_URL");
+    }
+
+    @Test
+    void statusChangeReturns204AndPersists() throws Exception {
+        Long id = save(alice, "https://example.com/1", Category.AI).getId();
+        for (String s : new String[] {"IN_PROGRESS", "DONE", "WAITING"}) {
+            asAlice(json(put("/api/articles/" + id + "/status"), "{\"status\":\"" + s + "\"}"))
+                    .andExpect(status().isNoContent());
+            asAlice(get("/api/articles/" + id)).andExpect(jsonPath("$.status").value(s));
+        }
+    }
+
+    @Test
+    void statusInvalidValueIs400() throws Exception {
+        String path = "/api/articles/" + save(alice, "https://example.com/1", Category.AI).getId() + "/status";
+        for (String bad : new String[] {"{\"status\":\"XX\"}", "", "{}"}) {
+            expectError(asAlice(json(put(path), bad)), 400, "INVALID_REQUEST");
+        }
+    }
+
+    @Test
+    void statusOfOthersIs404AndUnchanged() throws Exception {
+        Long id = save(bob, "https://example.com/1", Category.AI).getId();
+
+        expectError(asAlice(json(put("/api/articles/" + id + "/status"), "{\"status\":\"DONE\"}")),
+                404, "NOT_FOUND");
+        em.flush();
+        em.clear();
+        assertThat(articleRepository.findById(id).orElseThrow().getStatus()).isEqualTo(ReadStatus.WAITING);
+    }
+
+    @Test
+    void statusWithoutCsrfIs403() throws Exception {
+        Long id = save(alice, "https://example.com/1", Category.AI).getId();
+
+        expectError(mockMvc.perform(json(put("/api/articles/" + id + "/status"), "{\"status\":\"DONE\"}")
+                .with(TestAuth.loginAs(alice))), 403, "FORBIDDEN");
+    }
+
+    @Test
+    void statusWithoutLoginIs401() throws Exception {
+        expectError(mockMvc.perform(json(put("/api/articles/1/status"), "{\"status\":\"DONE\"}").with(csrf())),
+                401, "UNAUTHENTICATED");
+    }
+
+    @Test
+    void statusRecordsEventsButNotWhenUnchanged() throws Exception {
+        Long id = save(alice, "https://example.com/1", Category.AI).getId();
+        String path = "/api/articles/" + id + "/status";
+
+        asAlice(json(put(path), "{\"status\":\"DONE\"}")).andExpect(status().isNoContent());
+        asAlice(json(put(path), "{\"status\":\"DONE\"}")).andExpect(status().isNoContent());
+
+        assertThat(eventRepository.findByUserIdOrderByIdAsc(alice.getId()))
+                .extracting(UserEvent::getEventType).containsExactly(UserEventType.ARTICLE_MARKED_READ);
+    }
+
+    @Test
+    void listIsNewestFirst() throws Exception {
+        save(alice, "https://example.com/1", Category.AI);
+        save(alice, "https://example.com/2", Category.AI);
+        Long last = save(alice, "https://example.com/3", Category.AI).getId();
+
+        asAlice(get("/api/articles")).andExpect(jsonPath("$[0].id").value(last));
+    }
+
+    @Test
+    void createdAtIsIsoStringForNewArticleAndNullForLegacy() throws Exception {
+        Long created = articleService.create(alice.getId(), "t", "https://example.com/new", Category.AI, "").getId();
+        Long legacy = save(alice, "https://example.com/legacy", Category.AI).getId();
+
+        asAlice(get("/api/articles/" + created))
+                .andExpect(jsonPath("$.createdAt").value(matchesPattern("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[^Z+]*")));
+        asAlice(get("/api/articles/" + legacy)).andExpect(jsonPath("$.createdAt").value(nullValue()));
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.areumz.devqueue.service;
 
 import com.areumz.devqueue.domain.Article;
 import com.areumz.devqueue.domain.Category;
+import com.areumz.devqueue.domain.ReadStatus;
 import com.areumz.devqueue.domain.UserEventType;
 import com.areumz.devqueue.exception.DuplicateArticleException;
 import com.areumz.devqueue.exception.InvalidUrlException;
@@ -15,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,12 +27,14 @@ public class ArticleService {
     private final ArticleRepository articleRepository;
     private final VocabularyRepository vocabularyRepository;
     private final UserEventRecorder eventRecorder;
+    private final Clock clock;
 
     public ArticleService(ArticleRepository articleRepository, VocabularyRepository vocabularyRepository,
-                          UserEventRecorder eventRecorder) {
+                          UserEventRecorder eventRecorder, Clock clock) {
         this.articleRepository = articleRepository;
         this.vocabularyRepository = vocabularyRepository;
         this.eventRecorder = eventRecorder;
+        this.clock = clock;
     }
 
     public Article findMyArticle(Long id, Long userId) {
@@ -42,6 +48,7 @@ public class ArticleService {
         String stripped = requireHttpUrl(url);
         Article article = new Article(title, stripped, category, memo);
         article.setUserId(userId);
+        article.stampCreated(LocalDateTime.now(clock));
         articleRepository.findByUserIdAndUrlKey(userId, article.getUrlKey()).ifPresent(existing -> {
             throw new DuplicateArticleException(existing.getId());
         });
@@ -65,16 +72,32 @@ public class ArticleService {
 
     @Transactional
     public void toggleRead(Long id, Long userId) {
+        ReadStatus current = findMyArticle(id, userId).getStatus();
+        changeStatus(id, userId, current == ReadStatus.DONE ? ReadStatus.WAITING : ReadStatus.DONE);
+    }
+
+    @Transactional
+    public void changeStatus(Long id, Long userId, ReadStatus status) {
         Article article = findMyArticle(id, userId);
-        article.toggleRead();
-        eventRecorder.record(userId, id, article.isRead()
-                ? UserEventType.ARTICLE_MARKED_READ : UserEventType.ARTICLE_MARKED_UNREAD);
+        if (!article.changeStatus(status, LocalDateTime.now(clock))) {
+            return;
+        }
+        eventRecorder.record(userId, id, switch (status) {
+            case DONE -> UserEventType.ARTICLE_MARKED_READ;
+            case WAITING -> UserEventType.ARTICLE_MARKED_UNREAD;
+            case IN_PROGRESS -> UserEventType.ARTICLE_MARKED_IN_PROGRESS;
+        });
     }
 
     public List<Article> findMyArticles(Long userId, Category category) {
         return category == null
                 ? articleRepository.findByUserId(userId)
                 : articleRepository.findByUserIdAndCategory(userId, category);
+    }
+
+    public List<Article> findMyArticlesRecentFirst(Long userId, Category category) {
+        return findMyArticles(userId, category).stream()
+                .sorted(Comparator.comparing(Article::getId).reversed()).toList();
     }
 
     @Transactional

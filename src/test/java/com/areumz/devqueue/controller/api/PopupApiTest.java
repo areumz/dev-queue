@@ -79,6 +79,19 @@ class PopupApiTest {
     }
 
     @Test
+    void popupIncludesContextSentence() throws Exception {
+        Vocabulary with = word(alice, 0);
+        em.createNativeQuery("update vocabulary set context_sentence = '예문' where id = :id")
+                .setParameter("id", with.getId()).executeUpdate();
+        em.clear();
+        popup().andExpect(jsonPath("$[0].contextSentence").value("예문"));
+        em.createNativeQuery("update vocabulary set context_sentence = null where id = :id")
+                .setParameter("id", with.getId()).executeUpdate();
+        em.clear();
+        popup().andExpect(jsonPath("$[0].contextSentence").value(nullValue()));
+    }
+
+    @Test
     void emptyWhenNoWords() throws Exception {
         popup().andExpect(status().isOk()).andExpect(content().json("[]"));
 
