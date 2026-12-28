@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DevQueue 랜딩</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a:focus-visible,button:focus-visible{outline:2px solid #34D399;outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
+.rise{animation:rise 400ms cubic-bezier(0.23,1,0.32,1) 300ms both}
+.sweep{background:linear-gradient(#134E3A,#134E3A) no-repeat left/0 100%;animation:sweep 600ms cubic-bezier(0.23,1,0.32,1) 200ms forwards}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.sweep{animation:none;background-size:100% 100%}}
+</style>
+</helmet>
+<div style="background:#0A0F0D;color:#EEF1EF;font-family:'Noto Sans KR',system-ui,sans-serif;min-height:2700px">
+<div style="max-width:1160px;margin:0 auto;padding:0 32px;box-sizing:border-box">
+
+<header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:28px 0">
+<a href="#" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:700">
+<svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="#34D399"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="#FFFFFF" opacity="0.7"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="#FFFFFF" opacity="0.4"></rect></svg>devqueue</a>
+<nav aria-label="주요 메뉴" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+<a href="#scenes" style="color:#B5BDB9;text-decoration:none;font-size:15px;padding:12px 14px">기능</a>
+<a href="Home-W.dc.html" style="color:#B5BDB9;text-decoration:none;font-size:15px;padding:12px 14px">로그인</a>
+<a href="Home-W.dc.html" style="color:#052E1F;background:#34D399;text-decoration:none;font-size:15px;font-weight:700;padding:12px 20px;border-radius:8px">시작하기</a>
+</nav>
+</header>
+
+<section style="display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding:72px 0 120px">
+<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<h1 style="margin:0;font-family:'Bricolage Grotesque','Noto Sans KR',sans-serif;font-size:88px;line-height:0.98;font-weight:700;color:#FFFFFF;letter-spacing:-0.02em">Saved it.<br><span style="color:#34D399">Now learn it.</span></h1>
+<p style="margin:0;max-width:440px;font-size:18px;line-height:1.65;color:#B5BDB9">쌓아 두기만 한 글과 영상, 읽다 만난 모르는 단어를 오늘 볼 순서로 정리해 줘요.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<a href="Home-W.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:#34D399;color:#052E1F;font-size:16px;font-weight:700;text-decoration:none">시작하기</a>
+<span style="font-size:15px;color:#A3ADA8">크롬 확장은 곧 공개돼요</span>
+</div>
+</div>
+<ol aria-label="정리된 큐 예시" style="flex:1 1 420px;min-width:0;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<li style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:#0F2A20;border:1px solid #1F6B4E"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#34D399">01</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:16px;font-weight:700;color:#F4F6F5">Spring Security 세션 고정 공격 막기</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">velog.io</span>&nbsp;&nbsp;진행 중</span></span></li>
+<li style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:#131816;border:1px solid #222826"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#8E9893">02</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:16px;font-weight:700;color:#F4F6F5">인덱스가 안 타는 쿼리 5가지</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">tech.kakao.com</span>&nbsp;&nbsp;대기</span></span></li>
+<li style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:#131816;border:1px solid #222826"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#8E9893">03</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:16px;font-weight:700;color:#F4F6F5">Testcontainers로 통합 테스트</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">youtube.com</span>&nbsp;&nbsp;대기</span></span></li>
+</ol>
+</section>
+
+<section id="scenes" style="display:flex;flex-direction:column;gap:140px;padding:40px 0 140px;border-top:1px solid #222826">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding-top:100px">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<span aria-hidden="true" style="font-family:'Bricolage Grotesque',sans-serif;font-size:128px;line-height:0.9;font-weight:700;color:#34D399;letter-spacing:-0.04em">01</span>
+<h2 style="margin:0;font-size:36px;line-height:1.25;font-weight:700;color:#FFFFFF">읽던 페이지에서<br>한 번에 저장해요</h2>
+<p style="margin:0;font-size:17px;line-height:1.7;color:#B5BDB9">버튼 하나로 지금 보는 글이 큐 맨 아래에 번호를 받고 들어가요. 이미 저장한 글이면 알려 줘요.</p>
+<span style="font-size:14px;color:#A3ADA8">크롬 확장과 함께 열려요</span>
+</div>
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+<div style="flex:1 1 260px;border:1px solid #2A322E;border-radius:12px;padding:22px;background:#101513;position:relative;min-height:260px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#8E9893;margin-bottom:14px">velog.io</div>
+<div style="font-size:18px;font-weight:700;color:#F4F6F5;line-height:1.4;margin-bottom:14px">AI 시대에도 여전히 개발자에게 이해가 필요한 이유</div>
+<div style="height:8px;border-radius:4px;background:#1C2320;margin-bottom:10px;width:92%"></div>
+<div style="height:8px;border-radius:4px;background:#1C2320;margin-bottom:10px;width:80%"></div>
+<div style="height:8px;border-radius:4px;background:#1C2320;width:64%"></div>
+<button type="button" aria-label="이 글을 DevQueue에 저장" style="position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:8px;border:1px solid #34D399;background:#0F2A20;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="#34D399"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="#FFFFFF" opacity="0.7"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="#FFFFFF" opacity="0.4"></rect></svg></button>
+</div>
+<ol aria-label="저장 뒤의 큐" style="flex:1 1 240px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;justify-content:center">
+<li style="display:flex;gap:14px;padding:14px 16px;border-radius:8px;background:#131816;border:1px solid #222826"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#8E9893">01</span><span style="font-size:14px;color:#D7DCD9">인덱스가 안 타는 쿼리 5가지</span></li>
+<li style="display:flex;gap:14px;padding:14px 16px;border-radius:8px;background:#131816;border:1px solid #222826"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#8E9893">02</span><span style="font-size:14px;color:#D7DCD9">Testcontainers로 통합 테스트</span></li>
+<li class="rise" style="display:flex;gap:14px;padding:14px 16px;border-radius:8px;background:#0F2A20;border:1px solid #1F6B4E"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#34D399">03</span><span style="font-size:14px;color:#FFFFFF">AI 시대에도 여전히 개발자에게 이해가 필요한 이유</span></li>
+</ol>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap-reverse;align-items:center;gap:56px">
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+<div style="flex:1 1 300px;border:1px solid #2A322E;border-radius:12px;padding:22px;background:#101513">
+<p style="margin:0;font-size:17px;line-height:1.8;color:#D7DCD9">Make your payment API <span class="sweep" style="color:#FFFFFF;border-radius:4px;padding:2px 4px">idempotent</span> so retries are safe.</p>
+<ul style="list-style:none;margin:18px 0 0;padding:6px;border:1px solid #2A322E;border-radius:8px;background:#0A0F0D;width:240px">
+<li style="padding:9px 12px;font-size:14px;color:#A3ADA8">복사</li>
+<li style="padding:9px 12px;font-size:14px;color:#052E1F;background:#34D399;border-radius:6px;font-weight:700">DevQueue에 단어 저장</li>
+</ul>
+</div>
+<div style="flex:1 1 240px;border:1px solid #1F6B4E;border-radius:12px;padding:20px;background:#0F2A20;display:flex;flex-direction:column;gap:10px" class="rise">
+<span style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500;color:#FFFFFF">idempotent</span>
+<span style="font-size:15px;color:#D7DCD9">여러 번 해도 결과가 같은</span>
+<span style="font-size:14px;line-height:1.6;color:#A3ADA8">Make your payment API <span style="color:#34D399;font-weight:700">idempotent</span> so retries are safe.</span>
+<span style="font-size:13px;color:#A3ADA8">toss.tech에서 저장</span>
+</div>
+</div>
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<span aria-hidden="true" style="font-family:'Bricolage Grotesque',sans-serif;font-size:128px;line-height:0.9;font-weight:700;color:#34D399;letter-spacing:-0.04em">02</span>
+<h2 style="margin:0;font-size:36px;line-height:1.25;font-weight:700;color:#FFFFFF">모르는 단어는<br>그 문장과 함께 남겨요</h2>
+<p style="margin:0;font-size:17px;line-height:1.7;color:#B5BDB9">단어를 드래그해 우클릭하면 읽던 문장과 문맥에 맞는 뜻이 같이 저장돼요. 복습할 때는 뜻을 가리고 먼저 떠올려 봐요.</p>
+<span style="font-size:14px;color:#A3ADA8">크롬 확장과 함께 열려요</span>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:56px">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<span aria-hidden="true" style="font-family:'Bricolage Grotesque',sans-serif;font-size:128px;line-height:0.9;font-weight:700;color:#34D399;letter-spacing:-0.04em">03</span>
+<h2 style="margin:0;font-size:36px;line-height:1.25;font-weight:700;color:#FFFFFF">다 읽고 나면<br>다음 글을 골라 줘요</h2>
+<p style="margin:0;font-size:17px;line-height:1.7;color:#B5BDB9">방금 읽은 글과 비슷한 글, 같은 직군이 많이 저장한 글을 보여 줘요. 이미 저장한 글은 빼고요.</p>
+<span style="font-size:14px;color:#A3ADA8">준비 중이에요</span>
+</div>
+<div style="flex:1 1 520px;min-width:0">
+<div style="font-size:14px;color:#A3ADA8;margin-bottom:12px">‘Spring Security 세션 고정 공격 막기’와 비슷한 글</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="padding:16px 18px;border-radius:8px;background:#131816;border:1px solid #222826;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:#F4F6F5">CSRF 토큰은 왜 필요할까</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">developer.mozilla.org</span>&nbsp;&nbsp;보안, 세션</span></li>
+<li style="padding:16px 18px;border-radius:8px;background:#131816;border:1px solid #222826;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:#F4F6F5">세션 vs JWT, 언제 무엇을</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">velog.io</span>&nbsp;&nbsp;인증, 세션</span></li>
+<li style="padding:16px 18px;border-radius:8px;background:#131816;border:1px solid #222826;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:#F4F6F5">쿠키 SameSite 속성 정리</span><span style="font-size:13px;color:#A3ADA8"><span style="font-family:'JetBrains Mono',monospace">web.dev</span>&nbsp;&nbsp;보안, 쿠키</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section style="padding:60px 0 100px;border-top:1px solid #222826;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
+<h2 style="margin:0;font-size:32px;font-weight:700;color:#FFFFFF">오늘 첫 링크를 저장해 보세요</h2>
+<a href="Home-W.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:#34D399;color:#052E1F;font-size:16px;font-weight:700;text-decoration:none">시작하기</a>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

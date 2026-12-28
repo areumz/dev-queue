@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="DevQueue 목업: 읽을거리 큐와 단어장">
+<title>DevQueue (W)  내 큐</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (project system, locked by the owner: W white, ink, hairlines) · surface: absolute
+ * paper: #FFFFFF · accent: #191F28 (action), amber for activity, green only for done · display: Noto Sans KR · body: Noto Sans KR
+ * axes: white/sans/ink · posture: calm working screen · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S3 R4 V3 · weakest: E, an operating screen with no hero on purpose */
+/* Hallmark · waive 7b · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+/* Hallmark · waive 7a · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+:root{--line-input:#8793A1;--ink:#191F28;--hover:#F7F8FA;--paper:#FFFFFF;--line:#E5E8EB;--done:#12A06A;--ink-2:#4E5968;--icon:#6F7A88;--ink-3:#5B6573;--done-ink:#056B45;}
+html,body{overflow-x:clip}
+
+body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.st{transition:opacity 120ms cubic-bezier(0.23,1,0.32,1)}
+.st:active{opacity:.8}
+.item:hover{background:var(--hover)}
+@media (prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+</helmet>
+<div style="background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;min-height:900px;letter-spacing:-0.01em">
+
+<header style="background:var(--paper);border-bottom:1px solid var(--line)">
+<div style="max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;display:flex;align-items:center;gap:28px;flex-wrap:wrap;min-height:64px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:19px;font-weight:700"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="var(--done)"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="var(--ink)" opacity="0.55"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="var(--ink)" opacity="0.3"></rect></svg>devqueue</a>
+<nav aria-label="주요 메뉴" style="display:flex;gap:4px;align-self:stretch">
+<a href="Home-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">홈</a>
+<a href="Queue-W.dc.html" aria-current="page" style="display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)">내 큐</a>
+<a href="Vocab-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">단어장</a>
+</nav>
+<div style="flex:1 1 200px;display:flex;justify-content:flex-end;align-items:center;gap:10px">
+<button type="button" style="height:44px;padding:0 18px;border-radius:8px;border:none;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;cursor:pointer">링크 추가</button>
+<button type="button" aria-label="내 계정" style="width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer">아</button>
+</div>
+</div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:32px 32px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+<h1 style="margin:0;font-size:28px;font-weight:700">내 큐</h1>
+<label style="display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">저장한 콘텐츠 검색</span><input type="search" placeholder="제목이나 도메인으로 검색" style="width:280px;height:44px;box-sizing:border-box;padding:0 14px;border-radius:8px;border:1px solid var(--line-input);background:var(--paper);font:inherit;font-size:14px;color:var(--ink)"></label>
+</div>
+
+<div role="tablist" aria-label="상태" style="display:flex;gap:4px;border-bottom:1px solid var(--line)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="height:48px;padding:0 16px;border:none;border-bottom:2px solid {{t.line}};margin-bottom:-1px;background:transparent;font:inherit;font-size:15px;font-weight:{{t.weight}};color:{{t.color}};cursor:pointer">{{t.label}} <span style="font-family:'JetBrains Mono',monospace;font-size:13px">{{t.count}}</span></button>
+</sc-for>
+</div>
+
+<div style="display:flex;gap:6px;flex-wrap:wrap" aria-label="카테고리">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid {{c.border}};background:{{c.bg}};font:inherit;font-size:14px;color:{{c.color}};cursor:pointer">{{c.label}}</button>
+</sc-for>
+</div>
+
+<ul style="list-style:none;margin:0;padding:0;background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<li class="item" style="display:flex;align-items:center;gap:6px;padding:4px 16px 4px 8px;border-top:1px solid var(--line)">
+<button class="st" type="button" aria-label="상태 바꾸기, 지금은 {{it.status}}" onClick="{{it.cycle}}" style="width:44px;height:44px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+<sc-if value="{{it.isWait}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 3.4"></circle></svg></sc-if>
+<sc-if value="{{it.isProg}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="var(--ink)"></path></svg></sc-if>
+<sc-if value="{{it.isDone}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--done)"></circle><path d="M7 12.5l3.5 3.5L17 9" stroke="var(--paper)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+</button>
+<a href="#" style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;padding:12px 8px;color:inherit;text-decoration:none">
+<span style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:{{it.titleColor}};text-decoration:{{it.deco}}">{{it.title}}</span>
+<span style="font-size:13px;color:var(--ink-3)"><span style="font-family:'JetBrains Mono',monospace">{{it.domain}}</span>&nbsp;&nbsp;{{it.type}}&nbsp;&nbsp;{{it.cat}}&nbsp;&nbsp;{{it.age}}</span>
+</a>
+<span style="font-size:13px;font-weight:{{it.sw}};color:{{it.sc}};min-width:44px;text-align:right">{{it.status}}</span>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:48px;text-align:center;color:var(--ink-2);font-size:15px">이 조건에 맞는 콘텐츠가 없어요. 다른 탭이나 카테고리를 선택해 보세요.</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const tab = (this.state && this.state.tab) || '읽을 것';
+const cat = (this.state && this.state.cat) || '전체';
+const ov = (this.state && this.state.ov) || {};
+const base = [
+{ id: 1, title: 'Why Netflix is betting on systems thinkers in the AI era', domain: 'medium.com', type: '문서', cat: '기타', age: '2일 전 저장', status: '진행 중' },
+{ id: 2, title: 'AI 시대에도 여전히 개발자에게 이해가 필요한 이유', domain: 'velog.io', type: '문서', cat: '개발문서', age: '4일 전 저장', status: '대기' },
+{ id: 3, title: 'The AI Engineering Skills Map', domain: 'github.com', type: '문서', cat: 'AI', age: '5일 전 저장', status: '대기' },
+{ id: 4, title: 'SpaceX AI Engineer Lauren Tan: Part 1', domain: 'youtube.com', type: '영상', cat: 'AI', age: '1주 전 저장', status: '대기' },
+{ id: 5, title: 'How to be more ambitious: A tutorial for humans with models', domain: 'substack.com', type: '문서', cat: '개발문서', age: '1주 전 저장', status: '완료' },
+{ id: 6, title: '백엔드 신입 채용 공고 모음', domain: 'wanted.co.kr', type: '문서', cat: '채용정보', age: '2주 전 저장', status: '대기' }
+].map((x) => ({ ...x, status: ov[x.id] || x.status }));
+const next = { '대기': '진행 중', '진행 중': '완료', '완료': '대기' };
+const rank = { '진행 중': 0, '대기': 1, '완료': 2 };
+const inTab = (x) => tab === '전체' || (tab === '완료' ? x.status === '완료' : x.status !== '완료');
+const items = base.filter((x) => inTab(x) && (cat === '전체' || x.cat === cat))
+.sort((a, b) => (tab === '읽을 것' ? rank[a.status] - rank[b.status] : 0) || a.id - b.id)
+.map((x) => ({ ...x, isWait: x.status === '대기', isProg: x.status === '진행 중', isDone: x.status === '완료',
+titleColor: x.status === '완료' ? 'var(--ink-3)' : 'var(--ink)', deco: x.status === '완료' ? 'line-through' : 'none',
+sw: x.status === '진행 중' ? 700 : 400, sc: x.status === '완료' ? 'var(--done-ink)' : (x.status === '진행 중' ? 'var(--ink)' : 'var(--ink-2)'),
+cycle: () => this.setState({ ov: { ...ov, [x.id]: next[x.status] } }) }));
+const count = (k) => base.filter((x) => k === '전체' || (k === '완료' ? x.status === '완료' : x.status !== '완료')).length;
+const tabs = ['읽을 것', '완료', '전체'].map((label) => { const on = label === tab; return { label, count: count(label), sel: on ? 'true' : 'false', line: on ? 'var(--ink)' : 'transparent', weight: on ? 700 : 500, color: on ? 'var(--ink)' : 'var(--ink-2)', pick: () => this.setState({ tab: label }) }; });
+const cats = ['전체', '개발문서', 'AI', '채용정보', '기타'].map((label) => { const on = label === cat; return { label, on: on ? 'true' : 'false', bg: on ? 'var(--ink)' : 'var(--paper)', color: on ? 'var(--paper)' : 'var(--ink-2)', border: on ? 'var(--ink)' : 'var(--line)', pick: () => this.setState({ cat: label }) }; });
+return { tabs, cats, items, empty: items.length === 0 };
+}
+}
+</script>
+</body>
+</html>

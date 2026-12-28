@@ -42,3 +42,9 @@ src/main/resources/application-local.properties
 ### v2 brainstorming brief (local only) ###
 docs/v2/brief.md
 docs/plans/**/*.code.md
+
+### 설계 결정 기록 ###
+docs/engineering-record.md
+
+### 루트 npm 설치 부스러기 ###
+/node_modules/

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="DevQueue 목업: 읽을거리 큐와 단어장">
+<title>DevQueue (W)  단어장</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (project system, locked by the owner: W white, ink, hairlines) · surface: absolute
+ * paper: #FFFFFF · accent: #191F28 (action), amber for activity, green only for done · display: Noto Sans KR · body: Noto Sans KR
+ * axes: white/sans/ink · posture: calm working screen · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S3 R4 V3 · weakest: E, an operating screen with no hero on purpose */
+/* Hallmark · waive 7b · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+/* Hallmark · waive 7a · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+:root{--ink:#191F28;--line-input:#8793A1;--paper:#FFFFFF;--shadow:rgba(25,31,40,.14);--line:#E5E8EB;--done:#12A06A;--ink-2:#4E5968;--ink-5:#333D4B;--ink-3:#5B6573;--icon:#6F7A88;--hover:#F7F8FA;--done-bg:#E3F6EC;--done-ink:#056B45;--line-soft:#C9CED6;}
+html,body{overflow-x:clip}
+
+body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.reveal{animation:fade 150ms cubic-bezier(0.23,1,0.32,1)}
+.st{transition:opacity 120ms cubic-bezier(0.23,1,0.32,1)}
+.st:active{opacity:.8}
+.sw{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-bottom:8px;border:none;background:transparent;padding:0;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.sw .tr{position:relative;width:40px;height:24px;border-radius:12px;background:var(--line-input);transition:background-color 150ms cubic-bezier(0.77,0,0.175,1)}
+.sw .th{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:var(--paper);box-shadow:0 1px 2px var(--shadow);transition:transform 150ms cubic-bezier(0.77,0,0.175,1)}
+.sw[aria-checked="true"] .tr{background:var(--ink)}
+.sw[aria-checked="true"] .th{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}.st{transition:none}.sw .th{transition:none}}
+</style>
+</helmet>
+<div style="background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;min-height:960px;letter-spacing:-0.01em">
+
+<header style="background:var(--paper);border-bottom:1px solid var(--line)">
+<div style="max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;display:flex;align-items:center;gap:28px;flex-wrap:wrap;min-height:64px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:19px;font-weight:700"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="var(--done)"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="var(--ink)" opacity="0.55"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="var(--ink)" opacity="0.3"></rect></svg>devqueue</a>
+<nav aria-label="주요 메뉴" style="display:flex;gap:4px;align-self:stretch">
+<a href="Home-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">홈</a>
+<a href="Queue-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">내 큐</a>
+<a href="Vocab-W.dc.html" aria-current="page" style="display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)">단어장</a>
+</nav>
+<div style="flex:1 1 200px;display:flex;justify-content:flex-end;align-items:center;gap:10px">
+<button type="button" style="height:44px;padding:0 18px;border-radius:8px;border:none;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;cursor:pointer">링크 추가</button>
+<button type="button" aria-label="내 계정" style="width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer">아</button>
+</div>
+</div>
+</header>
+
+<main style="max-width:880px;margin:0 auto;padding:32px 32px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+<h1 style="margin:0;font-size:28px;font-weight:700">단어장</h1>
+<label style="display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">단어 검색</span><input type="search" placeholder="단어나 뜻으로 검색" style="width:260px;height:44px;box-sizing:border-box;padding:0 14px;border-radius:8px;border:1px solid var(--line-input);background:var(--paper);font:inherit;font-size:14px;color:var(--ink)"></label>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line)">
+<div role="tablist" aria-label="암기 상태" style="display:flex;gap:4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="height:48px;padding:0 16px;border:none;border-bottom:2px solid {{t.line}};margin-bottom:-1px;background:transparent;font:inherit;font-size:15px;font-weight:{{t.weight}};color:{{t.color}};cursor:pointer">{{t.label}} <span style="font-family:'JetBrains Mono',monospace;font-size:13px">{{t.count}}</span></button>
+</sc-for>
+</div>
+<button class="sw" type="button" role="switch" aria-checked="{{hideOn}}" onClick="{{toggleHide}}"><span>뜻 가리기</span><span class="tr"><span class="th"></span></span></button>
+</div>
+
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden">
+<sc-for list="{{items}}" as="w" hint-placeholder-count="4">
+<li style="display:flex;gap:6px;padding:12px 20px 12px 8px;border-top:1px solid var(--line)">
+<button class="st" type="button" aria-pressed="{{w.pressed}}" aria-label="{{w.word}} 암기 완료로 표시" onClick="{{w.toggle}}" style="width:44px;height:44px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="{{w.fill}}" stroke="{{w.ring}}" stroke-width="2"></circle><path d="M7 12.5l3.5 3.5L17 9" stroke="var(--paper)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="{{w.checkOp}}"></path></svg>
+</button>
+<div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px;padding:8px 0">
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+<span style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500;color:{{w.wordColor}};text-decoration:{{w.deco}}">{{w.word}}</span>
+<sc-if value="{{w.showMeaning}}" hint-placeholder-val="{{ true }}"><span class="reveal" style="font-size:16px;color:var(--ink-2)">{{w.meaning}}</span></sc-if>
+<sc-if value="{{w.hidden}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{w.reveal}}" style="height:44px;padding:0 4px;margin:-10px 0;border:none;background:transparent;font:inherit;font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer">뜻 보기</button></sc-if>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.7;color:var(--ink-5)">{{w.pre}}<span style="background:{{w.hlBg}};color:{{w.hlColor}};font-weight:700;padding:0 3px;border-radius:3px">{{w.mark}}</span>{{w.post}}</p>
+<a href="#" style="align-self:flex-start;font-size:13px;color:var(--ink-3);text-decoration:underline;padding:4px 0">{{w.source}}</a>
+</div>
+</li>
+</sc-for>
+</ul>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const tab = (this.state && this.state.tab) || '암기중';
+const hideOn = !!(this.state && this.state.hide);
+const done = (this.state && this.state.done) || {};
+const shown = (this.state && this.state.shown) || {};
+const base = [
+{ id: 1, word: 'idempotent', meaning: '여러 번 해도 결과가 같은', s: ['Make your payment API ', 'idempotent', ' so retries are safe.'], src: 'toss.tech의 결제 시스템의 멱등성', d: false },
+{ id: 2, word: 'backpressure', meaning: '처리 속도에 맞춰 유입을 늦추는 것', s: ['Without ', 'backpressure', ', the consumer gets flooded.'], src: 'medium.com의 Kafka 컨슈머 랙 줄이기', d: false },
+{ id: 3, word: 'race condition', meaning: '경쟁 상태', s: ['A ', 'race condition', ' let two requests use the same token.'], src: 'velog.io의 Spring Security 세션 고정 공격 막기', d: false },
+{ id: 4, word: 'latency', meaning: '지연 시간', s: ['Caching reduced the ', 'latency', ' of our search page.'], src: 'tech.kakao.com의 인덱스가 안 타는 쿼리 5가지', d: true }
+].map((x) => ({ ...x, d: x.id in done ? done[x.id] : x.d }));
+const list = base.filter((x) => (tab === '암기 완료' ? x.d : !x.d));
+const items = list.map((x) => {
+const open = !hideOn || !!shown[x.id];
+return { word: x.word, meaning: x.meaning, pre: x.s[0], mark: x.s[1], post: x.s[2], source: x.src,
+showMeaning: open, hidden: !open, reveal: () => this.setState({ shown: { ...shown, [x.id]: true } }),
+pressed: x.d ? 'true' : 'false', fill: x.d ? 'var(--done)' : 'var(--paper)', ring: x.d ? 'var(--done)' : 'var(--icon)', checkOp: x.d ? 1 : 0,
+wordColor: x.d ? 'var(--ink-3)' : 'var(--ink)', deco: x.d ? 'line-through' : 'none',
+hlBg: x.d ? 'var(--hover)' : 'var(--done-bg)', hlColor: x.d ? 'var(--ink-2)' : 'var(--done-ink)',
+toggle: () => this.setState({ done: { ...done, [x.id]: !x.d } }) };
+});
+const cnt = (k) => base.filter((x) => (k === '암기 완료' ? x.d : !x.d)).length;
+const tabs = ['암기중', '암기 완료'].map((label) => { const on = label === tab; return { label, count: cnt(label), sel: on ? 'true' : 'false', line: on ? 'var(--ink)' : 'transparent', weight: on ? 700 : 500, color: on ? 'var(--ink)' : 'var(--ink-2)', pick: () => this.setState({ tab: label }) }; });
+return { tabs, items, hideOn: hideOn ? 'true' : 'false', hideLabel: hideOn ? '켜짐' : '꺼짐',
+hideBg: hideOn ? 'var(--ink)' : 'var(--paper)', hideColor: hideOn ? 'var(--paper)' : 'var(--ink)', hideBorder: hideOn ? 'var(--ink)' : 'var(--line-soft)',
+toggleHide: () => this.setState({ hide: !hideOn, shown: {} }) };
+}
+}
+</script>
+</body>
+</html>

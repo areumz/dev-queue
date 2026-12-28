@@ -188,3 +188,7 @@ cd dev-queue
 
 ./gradlew bootRun
 ```
+
+### 프론트엔드 / Frontend
+
+`frontend/`는 Next.js 정적 프론트입니다. Spring을 8080에서 띄운 채 `cd frontend && npm install && npm run dev`로 실행하면 `/api` 요청이 Spring으로 넘어갑니다. `npm run check`는 eslint, tsc, vitest, 빌드를 한 번에 돌리고, `npm run build`는 `frontend/out`을 만듭니다. 배포는 [`docs/deploy/nginx-frontend.md`](docs/deploy/nginx-frontend.md)를 보세요.
