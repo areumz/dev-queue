@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="DevQueue 목업: 읽을거리 큐와 단어장">
+<title>DevQueue (W)  홈</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (project system, locked by the owner: W white, ink, hairlines) · surface: absolute
+ * paper: #FFFFFF · accent: #191F28 (action), amber for activity, green only for done · display: Noto Sans KR · body: Noto Sans KR
+ * axes: white/sans/ink · posture: calm working screen · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S3 R4 V3 · weakest: E, an operating screen with no hero on purpose */
+/* Hallmark · waive 49b · card titles are body text in 232px cards, wrapping to 2 to 3 lines is the card layout · checked at 320px, no overflow */
+/* Hallmark · waive 7b · focus ring on the dark band is the paper white token (--band-ink) · the ring needs 3:1 on #222832, a tinted white would lose it · reviewed on the render */
+/* Hallmark · waive 7b · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+/* Hallmark · waive 7a · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+:root{--band:#222832;--band-ink:#FFFFFF;--band-ink-2:#C4CAD3;--band-ink-3:#A9B1BD;--band-line:#3A424F;--band-input:#7C8695;--band-hover:#2B313B;--band-accent:#A9C8FF;--band-plus:#6F8FC2;--band-plus-ink:#141922;--band-plus-on:#3DB98C;--band-card:#2B313B;--band-card-hi:#343B47;--band-chip:#3A424F;--band-rank:#7C8695;--band-doc-bg:#394F6D;--band-doc:#A8CCFF;--band-vid-bg:#624646;--band-vid:#FFA591;--done-on-dark:#34D399;--ink:#191F28;--hover:#F7F8FA;--paper:#FFFFFF;--line:#E5E8EB;--done:#12A06A;--ink-2:#4E5968;--ink-3:#5B6573;--icon:#6F7A88;--done-bg:#E3F6EC;--done-ink:#056B45;--amb-bg2:#FFEBC2;--amb-2:#FFD98A;--amb-3:#FFC857;--amb-4:#F59E0B;--amb-5:#F08A12;--amb-6:#D45F06;--amb-1:#F5C26B;--line-soft:#C9CED6;--hl:#EEF0F2;--amb-bg:#FFF3DC;--amb-ink:#8A4B00;--ink-4:#3F4854;}
+html,body{overflow-x:clip}
+
+body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a.row:hover{background:var(--hover)}
+@media (max-width:640px){.hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo act" "nav nav";gap:0 12px!important;padding-top:8px!important;min-height:0!important}.hd-logo{grid-area:logo;min-height:48px}.hd-act{grid-area:act;flex:0 0 auto!important}.hd-nav{grid-area:nav;min-height:44px}}
+@media (max-width:900px){.wcol{order:-1}}
+@media (max-width:640px){.band>*{min-width:0}.strip{margin-left:-32px;margin-right:-32px;padding-left:32px!important;padding-right:32px!important;scroll-padding-left:32px}.rk{font-size:84px!important}.tcard{width:172px!important;padding:12px!important}.rcard{flex-basis:min(72vw,252px)!important}}
+.mb{display:none}
+@media (max-width:640px){.dk{display:none!important}.mb{display:flex!important}.band-tabs{margin-right:0!important;width:100%}.band{gap:48px!important}.band-tabs>button{flex:1 1 0;padding:0 4px!important}}
+.plus{position:relative;isolation:isolate}
+.plus::before{content:"";position:absolute;inset:9px;border-radius:8px;background:var(--pb);z-index:-1}
+.plus svg{position:relative;width:15px;height:15px}
+.mb .plus::before{inset:10px;border-radius:6px}
+.mb .plus svg{width:14px;height:14px}
+.stin{display:none}
+@media (max-width:560px){.stout{display:none}.stin{display:block}}
+.band .card{transition:background-color 120ms cubic-bezier(0.23,1,0.32,1)}
+@media (hover:hover) and (pointer:fine){.band .card:hover{background:var(--band-card-hi)}}
+.band a.brow:hover{text-decoration:underline}
+.strip{scrollbar-width:thin;scrollbar-color:var(--band-line) transparent}
+.band a:focus-visible,.band button:focus-visible{outline-color:var(--band-ink)}
+.st,.tab{transition:opacity 120ms cubic-bezier(0.23,1,0.32,1)}
+.st:active,.tab:active{opacity:.8}
+@media (prefers-reduced-motion:reduce){.st,.tab{transition:none}}
+@keyframes ring{from{stroke-dashoffset:213.6}}
+.ring{animation:ring 500ms cubic-bezier(0.23,1,0.32,1) 150ms both}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}[style*="animation-name"]{animation:none!important}}
+</style>
+</helmet>
+<div style="background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;min-height:1100px;letter-spacing:-0.01em">
+
+<header style="background:var(--paper);border-bottom:1px solid var(--line)">
+<div class="hd" style="max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;display:flex;align-items:center;gap:28px;flex-wrap:wrap;min-height:64px">
+<a class="hd-logo" href="Main.dc.html" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:19px;font-weight:700"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="var(--done)"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="var(--ink)" opacity="0.55"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="var(--ink)" opacity="0.3"></rect></svg>devqueue</a>
+<nav class="hd-nav" aria-label="주요 메뉴" style="display:flex;gap:4px;align-self:stretch">
+<a href="Home-W.dc.html" aria-current="page" style="display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)">홈</a>
+<a href="Queue-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">내 큐</a>
+<a href="Vocab-W.dc.html" style="display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent">단어장</a>
+</nav>
+<div class="hd-act" style="flex:1 1 200px;display:flex;justify-content:flex-end;align-items:center;gap:10px">
+<button type="button" style="height:44px;padding:0 18px;border-radius:8px;border:none;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;cursor:pointer">링크 추가</button>
+<button type="button" aria-label="내 계정" style="width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer">아</button>
+</div>
+</div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:40px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="margin:0;font-size:15px;color:var(--ink-3)">12월 26일 토요일</p>
+<h1 style="margin:0;font-size:36px;font-weight:800;line-height:1.25;letter-spacing:-0.02em;word-break:keep-all;text-wrap:balance">{{greeting}}</h1>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<div role="img" aria-label="오늘 3개 중 {{doneToday}}개 완료" style="position:relative;width:72px;height:72px;flex-shrink:0">
+<svg width="72" height="72" viewBox="0 0 84 84" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="9"></circle><circle class="ring" cx="42" cy="42" r="34" fill="none" stroke="var(--done)" stroke-width="9" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="{{ringOff}}"></circle></svg>
+<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500">{{doneToday}}/3</span>
+</div>
+<span style="font-size:14px;line-height:1.4;color:var(--ink-2)">오늘 목표<br>3개 중 {{doneToday}}개</span>
+</div>
+</div>
+
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)"><span>목업 전용 · 오늘 상태 미리보기</span>
+<sc-for list="{{states}}" as="s" hint-placeholder-count="2"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid {{s.border}};background:{{s.bg}};color:{{s.color}};font:inherit;font-size:13px;cursor:pointer">{{s.label}}</button></sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<section aria-labelledby="next" style="flex:2 1 560px;min-width:0;background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:24px 0 12px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<h2 id="next" style="margin:0;font-size:18px;font-weight:700">다음 차례</h2>
+<a href="Queue-W.dc.html" style="color:var(--ink-2);font-size:14px;text-decoration:none;padding:12px 0">내 큐 전체 보기</a>
+</div>
+<a class="row" href="Queue-W.dc.html" style="display:flex;align-items:center;gap:14px;padding:14px 0;margin:0;border-radius:0;color:inherit;text-decoration:none;border-top:1px solid var(--line)">
+<svg style="flex-shrink:0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="var(--ink)"></path></svg>
+<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all">Why Netflix is betting on systems thinkers in the AI era</span><span style="font-size:13px;color:var(--ink-3)"><span style="font-family:'JetBrains Mono',monospace">medium.com</span>&nbsp;&nbsp;문서&nbsp;&nbsp;2일 전 저장</span><span class="stin" style="font-weight:700;color:var(--ink)">진행 중</span></span>
+<span class="stout" style="white-space:nowrap;flex-shrink:0;font-size:13px;font-weight:700;color:var(--ink)">진행 중</span>
+</a>
+<a class="row" href="Queue-W.dc.html" style="display:flex;align-items:center;gap:14px;padding:14px 0;margin:0;border-radius:0;color:inherit;text-decoration:none;border-top:1px solid var(--line)">
+<svg style="flex-shrink:0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 3.4"></circle></svg>
+<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all">AI 시대에도 여전히 개발자에게 이해가 필요한 이유</span><span style="font-size:13px;color:var(--ink-3)"><span style="font-family:'JetBrains Mono',monospace">velog.io</span>&nbsp;&nbsp;문서&nbsp;&nbsp;4일 전 저장</span><span class="stin" style="font-weight:700;color:var(--ink-3)">대기</span></span>
+<span class="stout" style="white-space:nowrap;flex-shrink:0;font-size:13px;color:var(--ink-2)">대기</span>
+</a>
+<a class="row" href="Queue-W.dc.html" style="display:flex;align-items:center;gap:14px;padding:14px 0;margin:0;border-radius:0;color:inherit;text-decoration:none;border-top:1px solid var(--line)">
+<svg style="flex-shrink:0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 3.4"></circle></svg>
+<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all">SpaceX AI Engineer Lauren Tan: Part 1</span><span style="font-size:13px;color:var(--ink-3)"><span style="font-family:'JetBrains Mono',monospace">youtube.com</span>&nbsp;&nbsp;영상&nbsp;&nbsp;1주 전 저장</span><span class="stin" style="font-weight:700;color:var(--ink-3)">대기</span></span>
+<span class="stout" style="white-space:nowrap;flex-shrink:0;font-size:13px;color:var(--ink-2)">대기</span>
+</a>
+<a class="row" href="Queue-W.dc.html" style="display:flex;align-items:center;gap:14px;padding:14px 0;margin:0;border-radius:0;color:inherit;text-decoration:none;border-top:1px solid var(--line)">
+<svg style="flex-shrink:0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--icon)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.4 3.4"></circle></svg>
+<span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all">백엔드 신입 채용 공고 모음</span><span style="font-size:13px;color:var(--ink-3)"><span style="font-family:'JetBrains Mono',monospace">wanted.co.kr</span>&nbsp;&nbsp;문서&nbsp;&nbsp;2주 전 저장</span><span class="stin" style="font-weight:700;color:var(--ink-3)">대기</span></span>
+<span class="stout" style="white-space:nowrap;flex-shrink:0;font-size:13px;color:var(--ink-2)">대기</span>
+</a>
+</section>
+
+<section class="wcol" aria-labelledby="words" style="flex:1 1 320px;min-width:0;background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:24px 0;display:flex;flex-direction:column;gap:18px">
+<h2 id="words" style="margin:0;font-size:18px;font-weight:700">오늘의 단어</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500">idempotent</span>
+<span style="font-size:15px;line-height:1.6;color:var(--ink-2)">Make your payment API <span style="background:var(--done-bg);color:var(--done-ink);font-weight:700;padding:0 3px;border-radius:3px">idempotent</span> so retries are safe.</span>
+</div>
+<button type="button" style="height:48px;border-radius:8px;border:none;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;cursor:pointer">오늘의 단어 복습하기</button>
+<div style="display:flex;gap:32px;border-top:1px solid var(--line);padding-top:16px">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--ink-3)">모은 단어</span><span style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500">128</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--ink-3)">외운 단어</span><span style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:500;color:var(--done-ink)">74</span></div>
+</div>
+</section>
+</div>
+</main>
+<div style="background:var(--band);padding:56px 0 64px">
+<section class="band" aria-labelledby="exp" style="max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font-size:14px;font-weight:600;color:var(--band-accent)">Explore</p>
+<h2 id="exp" style="margin:0;color:var(--band-ink);font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1.05;letter-spacing:-0.02em">둘러보기</h2>
+<p style="margin:0;font-size:17px;color:var(--band-ink-2);word-break:keep-all">저장한 콘텐츠와 다른 개발자들의 기록으로 골라 봤어요.</p>
+</div>
+<div class="band-tabs" role="tablist" aria-label="분야" style="display:flex;gap:4px;margin-right:-14px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" class="tab" style="height:44px;padding:0 14px;border:none;border-bottom:2px solid {{c.line}};background:transparent;font:inherit;font-size:15px;font-weight:{{c.w}};color:{{c.color}}">{{c.label}}</button></sc-for>
+</div>
+</div>
+
+<div class="dk" style="display:flex;flex-direction:column;gap:56px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700">이번 주 {{catLabel}} 개발자 Top 5</h3>
+<ol class="strip" style="list-style:none;margin:0;padding:2px 0 10px;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity">
+<sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+<li style="flex:0 0 auto;scroll-snap-align:start;display:flex;align-items:flex-end;gap:4px">
+<span class="rk" style="font-size:112px;font-weight:800;line-height:.78;letter-spacing:-0.06em;color:var(--band-rank);font-variant-numeric:tabular-nums">{{t.rank}}</span>
+<div class="card tcard" style="position:relative;width:208px;box-sizing:border-box;min-height:176px;padding:16px;border-radius:12px;background:var(--band-card);display:flex;flex-direction:column;gap:12px"><span style="display:flex;align-items:center;gap:8px;color:var(--band-ink-2);font-size:13px"><span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:{{t.tileBg}};color:{{t.tileFg}}" role="img" aria-label="{{t.typeLabel}}"><sc-if value="{{t.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{t.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span><span style="font-family:'JetBrains Mono',monospace;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{t.domain}}</span></span>
+<a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.45;word-break:keep-all;text-decoration:none">{{t.title}}</a>
+<span style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;gap:8px;font-size:13px;color:var(--band-ink-3);min-width:0"><span style="color:var(--band-ink-2);flex-shrink:0">{{t.typeLabel}}</span><span>저장 {{t.saves}}명</span></span>
+<button type="button" class="st plus" aria-label="{{t.label}}" title="{{t.label}}" aria-pressed="{{t.on}}" onClick="{{t.toggle}}" style="--pb:{{t.bg}};flex-shrink:0;width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:8px;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{t.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{t.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--band)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span>
+</div>
+</li>
+</sc-for>
+</ol>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap"><h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700;word-break:keep-all;text-wrap:balance">{{rowA.title}}</h3><span style="font-size:14px;color:var(--band-ink-3)">{{rowA.sub}}</span></div>
+<div class="strip" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 10px">
+<sc-for list="{{rowAItems}}" as="it" hint-placeholder-count="5">
+<div class="card rcard" style="flex:0 0 232px;scroll-snap-align:start;box-sizing:border-box;min-height:176px;padding:16px;border-radius:12px;background:var(--band-card);display:flex;flex-direction:column;gap:12px"><span style="display:flex;align-items:center;gap:8px;color:var(--band-ink-2);font-size:13px"><span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:{{it.tileBg}};color:{{it.tileFg}}" role="img" aria-label="{{it.typeLabel}}"><sc-if value="{{it.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{it.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span><span style="font-family:'JetBrains Mono',monospace;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{it.domain}}</span></span><a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.45;word-break:keep-all;text-decoration:none">{{it.title}}</a><span style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;gap:8px;font-size:13px;color:var(--band-ink-3);min-width:0"><span style="color:var(--band-ink-2);flex-shrink:0">{{it.typeLabel}}</span><span>{{it.reason}}</span></span><button type="button" class="st plus" aria-label="{{it.label}}" title="{{it.label}}" aria-pressed="{{it.on}}" onClick="{{it.toggle}}" style="--pb:{{it.bg}};flex-shrink:0;width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:8px;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{it.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{it.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--band)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span></div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap"><h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700;word-break:keep-all;text-wrap:balance">{{rowB.title}}</h3><span style="font-size:14px;color:var(--band-ink-3)">{{rowB.sub}}</span></div>
+<div class="strip" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 10px">
+<sc-for list="{{rowBItems}}" as="it" hint-placeholder-count="5">
+<div class="card rcard" style="flex:0 0 232px;scroll-snap-align:start;box-sizing:border-box;min-height:176px;padding:16px;border-radius:12px;background:var(--band-card);display:flex;flex-direction:column;gap:12px"><span style="display:flex;align-items:center;gap:8px;color:var(--band-ink-2);font-size:13px"><span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:{{it.tileBg}};color:{{it.tileFg}}" role="img" aria-label="{{it.typeLabel}}"><sc-if value="{{it.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{it.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span><span style="font-family:'JetBrains Mono',monospace;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{it.domain}}</span></span><a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.45;word-break:keep-all;text-decoration:none">{{it.title}}</a><span style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;gap:8px;font-size:13px;color:var(--band-ink-3);min-width:0"><span style="color:var(--band-ink-2);flex-shrink:0">{{it.typeLabel}}</span><span>{{it.reason}}</span></span><button type="button" class="st plus" aria-label="{{it.label}}" title="{{it.label}}" aria-pressed="{{it.on}}" onClick="{{it.toggle}}" style="--pb:{{it.bg}};flex-shrink:0;width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:8px;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{it.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{it.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--band)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span></div>
+</sc-for>
+</div>
+</div>
+</div>
+<div class="mb" style="flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700;line-height:1.4;word-break:keep-all;text-wrap:balance">이번 주 {{catLabel}} 개발자 Top 5</h3></div>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{top}}" as="x" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 0;border-bottom:1px solid var(--band-line)"><span style="position:relative;flex-shrink:0;width:36px;height:36px"><sc-if value="{{x.hasRank}}" hint-placeholder-val="{{ false }}"><span aria-label="{{x.rank}}위" style="position:absolute;z-index:1;top:-7px;left:-7px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--band);box-shadow:0 0 0 1px var(--band-input);color:var(--band-ink);font-size:12px;font-weight:800;line-height:20px;text-align:center">{{x.rank}}</span></sc-if><span role="img" aria-label="{{x.typeLabel}}" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:{{x.tileBg}};color:{{x.tileFg}}"><sc-if value="{{x.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{x.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span></span><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{x.title}}</a><span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;color:var(--band-ink-3);display:flex;gap:10px;flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;flex-shrink:0">{{x.domain}}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">{{x.reason}}</span></span><button type="button" class="st plus" aria-label="{{x.label}}" title="{{x.label}}" aria-pressed="{{x.on}}" onClick="{{x.toggle}}" style="--pb:{{x.bg}};flex-shrink:0;width:44px;height:44px;margin:-10px -10px -10px 0;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{x.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{x.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span></span></li></sc-for></ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700;line-height:1.4;word-break:keep-all;text-wrap:balance">{{rowA.title}}</h3><span style="font-size:14px;color:var(--band-ink-3)">{{rowA.sub}}</span></div>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{rowAShort}}" as="x" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 0;border-bottom:1px solid var(--band-line)"><span style="position:relative;flex-shrink:0;width:36px;height:36px"><sc-if value="{{x.hasRank}}" hint-placeholder-val="{{ false }}"><span aria-label="{{x.rank}}위" style="position:absolute;z-index:1;top:-7px;left:-7px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--band);box-shadow:0 0 0 1px var(--band-input);color:var(--band-ink);font-size:12px;font-weight:800;line-height:20px;text-align:center">{{x.rank}}</span></sc-if><span role="img" aria-label="{{x.typeLabel}}" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:{{x.tileBg}};color:{{x.tileFg}}"><sc-if value="{{x.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{x.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span></span><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{x.title}}</a><span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;color:var(--band-ink-3);display:flex;gap:10px;flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;flex-shrink:0">{{x.domain}}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">{{x.reason}}</span></span><button type="button" class="st plus" aria-label="{{x.label}}" title="{{x.label}}" aria-pressed="{{x.on}}" onClick="{{x.toggle}}" style="--pb:{{x.bg}};flex-shrink:0;width:44px;height:44px;margin:-10px -10px -10px 0;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{x.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{x.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span></span></li></sc-for></ul>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;color:var(--band-ink);font-size:19px;font-weight:700;line-height:1.4;word-break:keep-all;text-wrap:balance">{{rowB.title}}</h3><span style="font-size:14px;color:var(--band-ink-3)">{{rowB.sub}}</span></div>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{rowBShort}}" as="x" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:12px;min-height:88px;box-sizing:border-box;padding:12px 0;border-bottom:1px solid var(--band-line)"><span style="position:relative;flex-shrink:0;width:36px;height:36px"><sc-if value="{{x.hasRank}}" hint-placeholder-val="{{ false }}"><span aria-label="{{x.rank}}위" style="position:absolute;z-index:1;top:-7px;left:-7px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--band);box-shadow:0 0 0 1px var(--band-input);color:var(--band-ink);font-size:12px;font-weight:800;line-height:20px;text-align:center">{{x.rank}}</span></sc-if><span role="img" aria-label="{{x.typeLabel}}" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:{{x.tileBg}};color:{{x.tileFg}}"><sc-if value="{{x.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"></path></svg></sc-if><sc-if value="{{x.isDoc}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg></sc-if></span></span><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px"><a class="brow" href="#" style="color:var(--band-ink);font-size:16px;font-weight:700;line-height:1.4;word-break:keep-all;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{x.title}}</a><span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:13px;color:var(--band-ink-3);display:flex;gap:10px;flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap"><span style="font-family:'JetBrains Mono',monospace;flex-shrink:0">{{x.domain}}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">{{x.reason}}</span></span><button type="button" class="st plus" aria-label="{{x.label}}" title="{{x.label}}" aria-pressed="{{x.on}}" onClick="{{x.toggle}}" style="--pb:{{x.bg}};flex-shrink:0;width:44px;height:44px;margin:-10px -10px -10px 0;border:none;background:transparent;color:var(--band-plus-ink);display:flex;align-items:center;justify-content:center"><sc-if value="{{x.isAdd}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if><sc-if value="{{x.on2}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></span></span></li></sc-for></ul>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = (this.state && this.state.st) || 'a';
+const cat = (this.state && this.state.cat) || 0;
+const added = (this.state && this.state.added) || {};
+const catNames = ['백엔드', '프론트엔드', '데이터'];
+const T = [
+[['대규모 트래픽에서 캐시 전략 고르기','toss.tech',128],['JPA N+1, 원인부터 해결까지','velog.io',111],['트랜잭션 격리 수준 10분 정리','youtube.com',97],['Docker 이미지 크기 줄이기','medium.com',88],['좋은 커밋 메시지 쓰는 법','github.blog',80]],
+[['React 서버 컴포넌트 한 번에 이해하기','velog.io',142],['브라우저 렌더링 과정 정리','web.dev',119],['번들 크기 줄이기 체크리스트','toss.tech',101],['접근성 좋은 폼 만들기','developer.mozilla.org',90],['CSS 컨테이너 쿼리 실전','css-tricks.com',76]],
+[['SQL 윈도 함수 정리','velog.io',133],['데이터 파이프라인 설계 원칙','tech.kakao.com',104],['dbt로 데이터 모델 관리하기','medium.com',92],['A/B 테스트 결과 읽는 법','toss.tech',85],['Airflow 스케줄링 실수 모음','youtube.com',70]]
+];
+const top = T[cat].map((x, i) => { const k = cat + ':' + i; const on = !!added[k]; return { rank: String(i + 1), hasRank: true, title: x[0], domain: x[1], saves: x[2], reason: '저장 ' + x[2] + '명', isVideo: x[1] === 'youtube.com', isDoc: x[1] !== 'youtube.com', typeLabel: x[1] === 'youtube.com' ? '영상' : '문서', tileBg: x[1] === 'youtube.com' ? 'var(--band-vid-bg)' : 'var(--band-doc-bg)', tileFg: x[1] === 'youtube.com' ? 'var(--band-vid)' : 'var(--band-doc)', on: on ? 'true' : 'false', bg: on ? 'var(--band-plus-on)' : 'var(--band-plus)', on2: on, isAdd: !on, label: on ? '내 큐에서 빼기' : '내 큐에 담기', toggle: () => this.setState({ added: Object.assign({}, added, { [k]: !on }) }) }; });
+const cats = catNames.map((n, i) => ({ label: n, on: i === cat ? 'true' : 'false', line: i === cat ? 'var(--band-ink)' : 'transparent', w: i === cat ? 700 : 500, color: i === cat ? 'var(--band-ink)' : 'var(--band-ink-2)', pick: () => this.setState({ cat: i }) }));
+const mk = (l, rk) => l.map((x, i) => { const k = rk + i; const on = !!added[k]; return { title: x[0], domain: x[1], reason: x[2], isVideo: x[1] === 'youtube.com', isDoc: x[1] !== 'youtube.com', typeLabel: x[1] === 'youtube.com' ? '영상' : '문서', tileBg: x[1] === 'youtube.com' ? 'var(--band-vid-bg)' : 'var(--band-doc-bg)', tileFg: x[1] === 'youtube.com' ? 'var(--band-vid)' : 'var(--band-doc)', on: on ? 'true' : 'false', bg: on ? 'var(--band-plus-on)' : 'var(--band-plus)', on2: on, isAdd: !on, label: on ? '내 큐에서 빼기' : '내 큐에 담기', toggle: () => this.setState({ added: Object.assign({}, added, { [k]: !on }) }) }; });
+const rows = [
+{ title: '‘Spring Security 세션 고정 공격 막기’와 비슷한 콘텐츠', sub: '최근 저장한 콘텐츠 기준', items: mk([['CSRF 토큰은 왜 필요할까','developer.mozilla.org','#보안 #세션'],['세션 vs JWT, 언제 무엇을','velog.io','#인증 #세션'],['OAuth2 로그인 흐름 그림으로 보기','youtube.com','#인증'],['쿠키 SameSite 속성 정리','web.dev','#보안 #쿠키'],['Spring Security 필터 체인 이해하기','docs.spring.io','#Spring #보안']], 'sa') },
+{ title: '나와 비슷한 사람들이 저장한 콘텐츠', sub: '함께 저장한 기록 기준', items: mk([['Testcontainers 실전 팁','medium.com','함께 저장 12명'],['Flyway로 DB 마이그레이션','tech.kakao.com','함께 저장 9명'],['GitHub Actions 캐시로 빌드 단축','github.blog','함께 저장 8명'],['nginx 리버스 프록시 기초','nginx.org','함께 저장 6명'],['읽기 좋은 테스트 이름 짓기','toss.tech','함께 저장 5명']], 'sb') }
+];
+const labels = { a: '활동 있음', r: '아직 기록 없음' };
+const states = ['a', 'r'].map((k) => ({ label: labels[k], on: k === st ? 'true' : 'false', bg: k === st ? 'var(--ink)' : 'var(--paper)', color: k === st ? 'var(--paper)' : 'var(--ink)', border: k === st ? 'var(--ink)' : 'var(--line-soft)', pick: () => this.setState({ st: k }) }));
+return { states, cats, top, rowA: rows[0], rowB: rows[1], rowAShort: rows[0].items.slice(0, 3), rowBShort: rows[1].items.slice(0, 3), rowAItems: rows[0].items, rowBItems: rows[1].items, catLabel: catNames[cat],
+doneToday: st === 'a' ? 1 : 0, ringOff: st === 'a' ? '142.4' : '213.6',
+greeting: st === 'a' ? '아름님, 오늘 1개 끝냈어요' : '아름님, 오늘도 시작해볼까요?' };
+}
+}
+</script>
+</body>
+</html>

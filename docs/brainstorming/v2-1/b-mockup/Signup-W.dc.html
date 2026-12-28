@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DevQueue 로그인과 가입 화면 목업">
+<title>DevQueue 가입</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (project system, locked by the owner: W white, ink, hairlines) · surface: absolute
+ * paper: #FFFFFF · accent: #191F28 (action), amber for activity · display: Noto Sans KR · body: Noto Sans KR
+ * nav: none (auth shell: hero photo panel + light form) · signature: the form beside the brand line · states: default, error, locked, loading, optional filled, done x3
+ * axes: white/sans/ink · posture: calm form · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V3 · weakest: S, the shell keeps the original login hero photo (assets/login-hero.jpg) as the owner's existing asset, floated as a rounded 24px panel (no card border) with a top scrim only behind the type */
+/* Hallmark · waive 7b · stamp declares surface: absolute, modern-minimal allows #fff paper · the owner picked pure white paper for the DevQueue app screens (W), a decision recorded in the design doc */
+/* Hallmark · waive 26b · disabled only exists as the loading state, drawn by the button's own label and colour · no separate disabled control on these screens */
+:root{--ink:#191F28;--ink-2:#4E5968;--ink-3:#5B6573;--line:#E5E8EB;--line-input:#8793A1;--line-soft:#C9CED6;--paper:#FFFFFF;--panel:#0A0F0D;--panel-ink:#E8F3EE;--panel-accent:#34D399;--focus-on-photo:#FFFFFF;--scrim-a:rgba(25,31,40,.78);--scrim-b:rgba(25,31,40,.45);--scrim-c:rgba(25,31,40,0);--opt:#2F5FA8;--err:#C2261B;--err-ink:#8F1D14;--err-bg:#FFF6F5;--err-line:#F0C4BF;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+html,body{overflow-x:clip}
+
+body{margin:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.side a:focus-visible{outline-color:var(--focus-on-photo)}
+.st{transition:opacity 120ms cubic-bezier(0.23,1,0.32,1)}
+.st:active{opacity:.8}
+.fld{width:100%;height:44px;box-sizing:border-box;padding:0 16px;border-radius:8px;border:1px solid var(--line-input);background:var(--paper);font:inherit;font-size:15px;color:var(--ink)}
+.fld.bad{border-color:var(--err)}
+.lnk{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.st{transition:none}}
+@media (max-width:860px){.side{display:none!important}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.req{margin-left:8px;font-size:13px;font-weight:500;color:var(--err)}
+.opt{margin-left:8px;font-size:13px;font-weight:500;color:var(--opt)}
+.msg{animation:fadeUp 150ms var(--ease-out) both}
+.done{animation:fadeUp 200ms var(--ease-out) both}
+button:disabled{opacity:.6;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.msg,.done{animation:fade 150ms linear both}}
+@keyframes fade{from{opacity:0}to{opacity:1}}</style>
+</helmet>
+<div style="display:flex;min-height:900px;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;letter-spacing:-0.01em">
+<div class="side" style="flex:0 0 40%;max-width:576px;padding:20px;box-sizing:border-box;display:flex">
+<div style="flex:1;border-radius:24px;overflow:hidden;background:var(--panel) url('assets/login-hero.jpg') center bottom/cover no-repeat;color:var(--panel-ink)">
+<div style="padding:36px 36px 120px;background:linear-gradient(180deg,var(--scrim-a) 0%,var(--scrim-b) 60%,var(--scrim-c) 100%);display:flex;flex-direction:column;gap:28px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:8px;color:var(--panel-ink);text-decoration:none;font-size:19px;font-weight:700"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="4" width="22" height="4" rx="2" fill="#34D399"></rect><rect x="2" y="11" width="16" height="4" rx="2" fill="#E8F3EE" opacity="0.55"></rect><rect x="2" y="18" width="10" height="4" rx="2" fill="#E8F3EE" opacity="0.3"></rect></svg>devqueue</a>
+<p style="margin:0;font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-0.03em">Saved it.<br><span style="color:var(--panel-accent)">Now learn it.</span></p>
+</div>
+</div>
+</div>
+<main style="flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:48px 32px;box-sizing:border-box;position:relative">
+<div style="position:absolute;top:16px;right:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:13px;color:var(--ink-3);max-width:70%"><span>목업 전용 · 상태 미리보기</span>
+<sc-for list="{{states}}" as="s" hint-placeholder-count="4"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid {{s.border}};background:{{s.bg}};color:{{s.color}};font:inherit;font-size:13px;cursor:pointer">{{s.label}}</button></sc-for></div>
+<sc-if value="{{showForm}}" hint-placeholder-val="{{ true }}">
+<form onsubmit="return false" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px" novalidate>
+<h1 style="margin:0;font-size:28px;font-weight:700;line-height:1.3">가입하기</h1>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500"><span>아이디<span class="req">필수</span></span><input class="fld {{userCls}}" type="text" name="username" autocomplete="username" value="{{userVal}}"><sc-if value="{{userErr}}" hint-placeholder-val="{{ false }}"><span class="msg" role="alert" style="font-size:13px;font-weight:400;color:var(--err-ink)">이미 사용 중인 아이디예요.</span></sc-if></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500"><span>이메일<span class="req">필수</span></span><input class="fld" type="email" name="email" autocomplete="email" value="{{emailVal}}"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500"><span>비밀번호<span class="req">필수</span></span><input class="fld" type="password" name="password" autocomplete="new-password" value="{{pwVal}}"><span style="font-size:13px;font-weight:400;color:var(--opt)">8자 이상. 한글은 약 24자까지 쓸 수 있어요.</span></label>
+<div style="border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:16px">
+<p style="margin:0;font-size:14px;font-weight:700;color:var(--opt)">선택 정보</p>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500"><span>닉네임<span class="opt">선택</span></span><input class="fld" type="text" name="nickname" value="{{nickVal}}"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500"><span>직군<span class="opt">선택</span></span><select class="fld" name="role"><option>선택 안 함</option><option>프론트엔드 개발자</option><option>백엔드 개발자</option><option>앱 개발자</option><option>웹 개발자</option><option>풀스택 개발자</option><option>데이터 엔지니어</option><option>웹 퍼블리셔</option><option>기타</option></select></label>
+</div>
+<button class="st" type="submit" style="height:48px;border-radius:8px;border:none;background:var(--ink);color:var(--paper);font:inherit;font-size:15px;font-weight:700;cursor:pointer">가입하기</button>
+<p style="margin:0;font-size:14px;color:var(--ink-2)">이미 계정이 있나요? <a class="lnk" href="Login-W.dc.html">로그인</a></p>
+</form>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+<div class="done" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:20px">
+<h1 style="margin:0;font-size:28px;font-weight:700;line-height:1.3">가입했어요</h1>
+<p style="margin:0;font-size:16px;line-height:1.7;color:var(--ink)">{{doneMsg}}</p>
+<p style="margin:0;font-size:15px;line-height:1.7;color:var(--ink-2)">이메일을 인증하면 비밀번호 찾기를 쓸 수 있어요. 인증 없이도 바로 쓸 수 있어요. 가입해도 자동으로 로그인되지는 않아요.</p>
+<a class="st" href="Login-W.dc.html" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:8px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;text-decoration:none">로그인하러 가기</a>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = (this.state && this.state.st) || 'a';
+const defs = [['a','기본'],['b','선택 정보 입력함'],['c','아이디 중복'],['d','완료 (메일 보냄)'],['e','완료 (너무 자주)'],['f','완료 (발송 실패)']];
+const states = defs.map((d) => ({ label: d[1], on: d[0] === st ? 'true' : 'false', bg: d[0] === st ? 'var(--ink)' : 'var(--paper)', color: d[0] === st ? 'var(--paper)' : 'var(--ink)', border: d[0] === st ? 'var(--ink)' : 'var(--line-soft)', pick: () => this.setState({ st: d[0] }) }));
+const msgs = { d: '인증 메일을 보냈어요. 스팸함도 확인해 주세요.', e: '인증 메일을 너무 자주 요청했어요. 1시간 뒤에 다시 시도해 주세요.', f: '인증 메일을 보내지 못했어요. 마이페이지에서 다시 보내 주세요.' };
+const filled = st !== 'a';
+return { states, showForm: !msgs[st], showDone: !!msgs[st], doneMsg: msgs[st] || '', userErr: st === 'c', userCls: st === 'c' ? 'bad' : '', userVal: filled ? 'areum' : '', emailVal: filled ? 'areum@example.com' : '', pwVal: filled ? '••••••••••' : '', nickVal: st === 'b' ? '아름' : '' };
+}
+}
+</script>
+</body>
+</html>

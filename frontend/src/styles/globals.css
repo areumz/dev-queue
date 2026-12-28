@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-icon: var(--icon);
+  --color-line: var(--line);
+  --color-line-input: var(--line-input);
+  --color-bg: var(--bg);
+  --color-hover: var(--hover);
+  --color-seg: var(--seg);
+  --color-hl: var(--hl);
+  --color-done: var(--done);
+  --color-done-ink: var(--done-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-info: var(--info);
+  --color-warn: var(--warn);
+  --color-scrim: var(--scrim);
+  --shadow-float: var(--shadow-float);
+  --shadow-popup: var(--shadow-popup);
+  --color-land-bg: var(--land-bg);
+  --color-land-white: var(--land-white);
+  --color-land-title: var(--land-title);
+  --color-land-ink: var(--land-ink);
+  --color-land-ink-soft: var(--land-ink-soft);
+  --color-land-ink-2: var(--land-ink-2);
+  --color-land-ink-3: var(--land-ink-3);
+  --color-land-ink-4: var(--land-ink-4);
+  --color-land-surface: var(--land-surface);
+  --color-land-surface-2: var(--land-surface-2);
+  --color-land-active: var(--land-active);
+  --color-land-line: var(--land-line);
+  --color-land-line-2: var(--land-line-2);
+  --color-land-line-active: var(--land-line-active);
+  --color-land-accent: var(--land-accent);
+  --color-land-accent-ink: var(--land-accent-ink);
+  --color-land-sweep: var(--land-sweep);
+  --color-land-bar: var(--land-bar);
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.toast-in {
+  animation: toast-in 200ms var(--ease);
+}
+
+/* 랜딩 장면: 기본(속성 없음·true)이 최종 모습. JS가 data-played=false로 바꿀 때만 재생 전 모습 */
+[data-armed] .land-rise {
+  transition: opacity 600ms var(--ease) var(--d, 0ms), transform 600ms var(--ease) var(--d, 0ms);
+}
+[data-played="false"] .land-rise {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.land-sweep {
+  position: relative;
+  isolation: isolate;
+}
+.land-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--land-sweep);
+  transform-origin: left;
+}
+[data-armed] .land-sweep::before {
+  transition: transform 600ms var(--ease) 200ms;
+}
+[data-played="false"] .land-sweep::before {
+  transform: scaleX(0);
+}
+.land-focus:focus-visible {
+  outline-color: var(--land-accent);
+}

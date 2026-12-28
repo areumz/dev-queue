@@ -13,6 +13,7 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 - 테스트: `./gradlew test` (**Docker가 켜져 있어야 한다.** Testcontainers가 MySQL 8 컨테이너를 띄운다)
 - CI와 같은 검사: `./gradlew checkstyleMain spotbugsMain test`
 - 실행: `./gradlew bootRun` (`src/main/resources/application-local.properties` 필요, `.example` 파일 참고) (app.mail.enabled와 app.base-url이 없으면 앱이 시작되지 않는다. 로컬은 false와 http://localhost:8080) (Google client id/secret도 없으면 시작되지 않는다. 로컬은 아무 값이나 가능) (로컬 DB는 Flyway가 만든다. 구조가 낡았으면 DB를 지우고 다시 시작)
+- 프론트 검사: `cd frontend && npm run check` (eslint, tsc, vitest, next build. Docker는 필요 없다)
 - JDK는 설치하지 않아도 된다. Gradle이 Java 25를 `~/.gradle/jdks`에 받는다.
 
 ## 프로필
@@ -56,10 +57,14 @@ DB 구조는 Flyway(`src/main/resources/db/migration`)로만 바꾼다. 만든 `
 - 작업은 main에서 분기한 feature 브랜치에서 한다. main에 직접 커밋하지 않는다.
 - 사용자가 승인하기 전에는 커밋하지 않는다. 구현 중 커밋 시점은 각 계획 문서의 "공통 제약"을 따른다.
 - main은 PR + CI(`code-quality`) 통과로만 머지된다. CI job 이름을 바꾸지 않는다.
+- 프론트 설계는 데이터 흐름을 먼저 정한다: 서버 데이터를 어디서 받는지, 로딩·오류·다시 시도·낡은 응답을 어디서 처리하는지, 화면끼리 나눠 쓰는 데이터가 있는지. 라이브러리를 쓰든 안 쓰든 이유를 한 줄 적는다.
+- 여러 Task가 같은 패턴을 반복해 쓰게 되면(서버 데이터 받기, 폼 검사, 상태 되돌리기 등) 계획에서 한 곳에 먼저 만들고 모든 Task가 그것을 쓰게 한다.
+- 설계를 시작할 때 "이 설계에서 정하지 않았지만 나중에 비용이 커질 결정이 뭐가 있나"를 확인한다.
 
 ## 참고 문서
 
 - v2 설계: `docs/brainstorming/`
 - 구현 계획: `docs/plans/`
 - 결정 기록(ADR): `docs/decisions/`
+- 프론트(Next.js 정적 export): `frontend/`, 배포는 `docs/deploy/nginx-frontend.md`
 - v1 설계 기록: `rpi/article-vocab-tracker/` (수정하지 않는다)
